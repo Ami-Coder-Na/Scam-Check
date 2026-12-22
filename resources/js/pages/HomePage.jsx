@@ -292,36 +292,6 @@ export default function HomePage() {
                 </div>
             </section>
 
-            {/* Real Community Statistics Bar */}
-            {data?.stats && (
-                <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mt-14">
-                    <div className="bg-gradient-to-r from-teal-50 via-cyan-50 to-sky-50 border border-teal-200/80 rounded-2xl p-6 grid grid-cols-2 lg:grid-cols-5 gap-6 items-center shadow-xs">
-                        <div className="col-span-2 lg:col-span-1">
-                            <div className="inline-flex items-center gap-1.5 text-teal-700 text-xs font-bold uppercase tracking-wider mb-1">
-                                <Sparkles className="w-3.5 h-3.5" /> Live Stats
-                            </div>
-                            <h3 className="text-base font-bold text-slate-900">{t('community_impact')}</h3>
-                        </div>
-                        {[
-                            { icon: FileText, val: data.stats.total_public_reports, label: t('stat_reports') },
-                            { icon: CheckCircle2, val: data.stats.reviewed_reports, label: t('stat_reviewed') },
-                            { icon: ShieldCheck, val: data.stats.total_entities, label: t('stat_entities') },
-                            { icon: Users, val: data.stats.registered_users, label: t('stat_users') },
-                        ].map((s, idx) => (
-                            <div key={idx} className="flex items-center gap-3 group">
-                                <div className="w-11 h-11 rounded-xl bg-white text-teal-700 flex items-center justify-center shadow-xs group-hover:scale-110 transition-transform">
-                                    <s.icon className="w-5 h-5" />
-                                </div>
-                                <div>
-                                    <div className="text-2xl font-extrabold text-slate-900">{s.val}</div>
-                                    <div className="text-xs font-medium text-slate-600">{s.label}</div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </section>
-            )}
-
             {/* Latest Alerts */}
             <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mt-14">
                 <div>
