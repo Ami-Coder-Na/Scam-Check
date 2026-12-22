@@ -379,28 +379,41 @@ export default function HomePage() {
                             {lang === 'bn' ? 'সব সংবাদ দেখুন' : 'View All News'} <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
                         </Link>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                         {(data?.latest_articles || []).map((news) => (
                             <Link
                                 key={`news-${news.id}`}
                                 to={`/blog/${news.slug}`}
-                                className="bg-white rounded-2xl border border-slate-200 p-5 hover:border-rose-300 hover-lift flex flex-col justify-between"
+                                className="bg-white rounded-2xl border border-slate-200 overflow-hidden hover:border-teal-400 hover-lift transition flex flex-col justify-between group"
                             >
                                 <div>
-                                    <div className="flex items-center justify-between gap-2 mb-3">
-                                        <span className="px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-bold uppercase">
+                                    <div className="h-44 w-full bg-slate-100 relative overflow-hidden border-b border-slate-100">
+                                        <img
+                                            src={news.featured_image || '/images/hero-banner.jpg'}
+                                            alt={lang === 'bn' ? news.title_bn : news.title_en}
+                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                        />
+                                        <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-bold uppercase shadow-xs">
                                             {lang === 'bn' ? 'সংবাদ' : 'NEWS'}
                                         </span>
-                                        <span className="text-[11px] text-slate-500 font-medium">
-                                            {new Date(news.published_at).toLocaleDateString()}
-                                        </span>
                                     </div>
-                                    <h3 className="text-sm font-bold text-slate-900 line-clamp-2 mb-2 leading-snug">
-                                        {lang === 'bn' ? news.title_bn : news.title_en}
-                                    </h3>
-                                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                                        {lang === 'bn' ? news.excerpt_bn : news.excerpt_en}
-                                    </p>
+                                    <div className="p-4 space-y-2">
+                                        <h3 className="text-sm font-bold text-slate-900 group-hover:text-teal-700 line-clamp-2 leading-snug">
+                                            {lang === 'bn' ? news.title_bn : news.title_en}
+                                        </h3>
+                                        <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                                            {lang === 'bn' ? news.excerpt_bn : news.excerpt_en}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="px-4 py-3 border-t border-slate-100 bg-slate-50/60 flex items-center justify-between text-[11px] text-slate-500">
+                                    <span className="inline-flex items-center gap-1">
+                                        <Calendar className="w-3.5 h-3.5" />
+                                        {new Date(news.published_at).toLocaleDateString()}
+                                    </span>
+                                    <span className="text-teal-700 font-bold inline-flex items-center gap-1">
+                                        {lang === 'bn' ? 'পড়ুন' : 'Read'} <ArrowRight className="w-3 h-3" />
+                                    </span>
                                 </div>
                             </Link>
                         ))}
