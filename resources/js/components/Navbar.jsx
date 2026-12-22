@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { ShieldCheck, Globe, Menu, X, User, LogOut, LayoutDashboard, ShieldAlert } from 'lucide-react';
+import { ShieldCheck, Globe, Menu, X, FilePlus2, LogOut, LayoutDashboard, ShieldAlert } from 'lucide-react';
 import { useLang } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 
@@ -81,11 +81,11 @@ export default function Navbar() {
                         </div>
                     ) : (
                         <Link
-                            to="/login"
+                            to="/report"
                             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 shadow-xs"
                         >
-                            <User className="w-3.5 h-3.5" />
-                            {t('nav_login')}
+                            <FilePlus2 className="w-3.5 h-3.5" />
+                            {t('nav_submit')}
                         </Link>
                     )}
                 </div>
@@ -119,7 +119,7 @@ export default function Navbar() {
                                 <Link to="/dashboard" onClick={() => setOpen(false)} className="px-3 py-1.5 rounded-lg bg-teal-700 text-white text-xs">{t('nav_dashboard')}</Link>
                             </div>
                         ) : (
-                            <Link to="/login" onClick={() => setOpen(false)} className="px-4 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-semibold">{t('nav_login')}</Link>
+                            <Link to="/report" onClick={() => setOpen(false)} className="px-4 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-semibold">{t('nav_submit')}</Link>
                         )}
                     </div>
                 </div>
