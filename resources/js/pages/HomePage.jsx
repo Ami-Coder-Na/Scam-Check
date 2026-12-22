@@ -69,7 +69,13 @@ export default function HomePage() {
     return (
         <div>
             {/* Hero Section */}
-            <section className="relative overflow-hidden bg-gradient-to-br from-[#072538] via-[#0b3b52] to-[#0f5c6e] text-white">
+            <section className="relative overflow-hidden bg-[#072538] text-white">
+                <img
+                    src="/images/hero-banner.jpg"
+                    alt="ScamCheck BD Hero Banner"
+                    className="absolute inset-0 w-full h-full object-cover object-right"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#072538]/95 via-[#0b3b52]/80 to-[#072538]/25" />
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 relative z-10">
                     <div className="max-w-3xl">
                         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-medium mb-5">
