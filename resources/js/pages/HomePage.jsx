@@ -200,7 +200,7 @@ export default function HomePage() {
                         return (
                             <Link
                                 key={cat.id}
-                                to={`/categories/${cat.slug}`}
+                                to={`/search?category=${cat.slug}`}
                                 className="bg-white rounded-xl border border-slate-200 p-4 text-center hover:border-teal-400 hover-lift flex flex-col items-center justify-center gap-2.5 group"
                             >
                                 <div className="w-16 h-16 rounded-2xl overflow-hidden bg-teal-50 flex items-center justify-center shadow-2xs group-hover:scale-105 transition-transform duration-200">
