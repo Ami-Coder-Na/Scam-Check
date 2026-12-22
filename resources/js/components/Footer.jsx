@@ -80,10 +80,10 @@ export default function Footer() {
                     <ul className="space-y-2.5 text-xs">
                         {[
                             { to: '/about', label: t('nav_about') },
-                            { to: '/legal#terms', label: lang === 'bn' ? 'ব্যবহারের শর্তাবলি' : 'Terms of Service' },
-                            { to: '/legal#privacy', label: lang === 'bn' ? 'গোপনীয়তা নীতি' : 'Privacy Policy' },
-                            { to: '/legal#guidelines', label: lang === 'bn' ? 'কমিউনিটি নির্দেশিকা' : 'Community Guidelines' },
-                            { to: '/legal#disclaimer', label: lang === 'bn' ? 'দায়মুক্তি ও আপিল নীতি' : 'Disclaimer & Takedown' },
+                            { to: '/terms', label: lang === 'bn' ? 'ব্যবহারের শর্তাবলি' : 'Terms of Service' },
+                            { to: '/privacy-policy', label: lang === 'bn' ? 'গোপনীয়তা নীতি' : 'Privacy Policy' },
+                            { to: '/community-guidelines', label: lang === 'bn' ? 'কমিউনিটি নির্দেশিকা' : 'Community Guidelines' },
+                            { to: '/disclaimer', label: lang === 'bn' ? 'দায়মুক্তি ও আপিল নীতি' : 'Disclaimer & Takedown' },
                         ].map((item) => (
                             <li key={item.to}>
                                 <Link to={item.to} className={linkCls}>

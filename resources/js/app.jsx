@@ -38,8 +38,12 @@ function AnimatedRoutes() {
                 <Route path="/blog" element={<BlogPage />} />
                 <Route path="/blog/:slug" element={<BlogPage />} />
                 <Route path="/news" element={<BlogPage contentType="alert" />} />
-                <Route path="/about" element={<AboutLegalPage />} />
-                <Route path="/legal" element={<AboutLegalPage />} />
+                <Route path="/about" element={<AboutLegalPage section="about" />} />
+                <Route path="/terms" element={<AboutLegalPage section="terms" />} />
+                <Route path="/privacy-policy" element={<AboutLegalPage section="privacy" />} />
+                <Route path="/community-guidelines" element={<AboutLegalPage section="guidelines" />} />
+                <Route path="/disclaimer" element={<AboutLegalPage section="disclaimer" />} />
+                <Route path="/legal" element={<AboutLegalPage section="disclaimer" />} />
                 <Route path="/login" element={<AuthPage />} />
                 <Route path="/dashboard" element={<UserDashboardPage />} />
                 <Route path="/admin" element={<AdminDashboardPage />} />
