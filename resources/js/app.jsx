@@ -37,6 +37,7 @@ function AnimatedRoutes() {
                 <Route path="/entities/:uid" element={<EntityPage />} />
                 <Route path="/blog" element={<BlogPage />} />
                 <Route path="/blog/:slug" element={<BlogPage />} />
+                <Route path="/news" element={<BlogPage contentType="alert" />} />
                 <Route path="/about" element={<AboutLegalPage />} />
                 <Route path="/legal" element={<AboutLegalPage />} />
                 <Route path="/login" element={<AuthPage />} />

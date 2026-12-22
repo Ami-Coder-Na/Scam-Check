@@ -4,7 +4,7 @@ import { BookOpen, Calendar } from 'lucide-react';
 import api from '../lib/api';
 import { useLang } from '../context/LanguageContext';
 
-export default function BlogPage() {
+export default function BlogPage({ contentType = '' }) {
     const { slug } = useParams();
     const { lang } = useLang();
     const [articles, setArticles] = useState([]);
@@ -14,9 +14,11 @@ export default function BlogPage() {
         if (slug) {
             api.get(`/articles/${slug}`).then((res) => setArticle(res.data.article)).catch(() => setArticle(null));
         } else {
-            api.get('/articles').then((res) => setArticles(res.data.articles?.data || [])).catch(() => {});
+            api.get('/articles', { params: contentType ? { type: contentType } : {} })
+                .then((res) => setArticles(res.data.articles?.data || []))
+                .catch(() => {});
         }
-    }, [slug]);
+    }, [slug, contentType]);
 
     if (slug && article) {
         return (
@@ -46,7 +48,9 @@ export default function BlogPage() {
     return (
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8">
             <h1 className="text-2xl font-bold text-slate-900 mb-2">
-                {lang === 'bn' ? 'সতর্কতা ও সচেতনতা ব্লগ' : 'Scam Awareness & Educational Blog'}
+                {contentType === 'alert'
+                    ? (lang === 'bn' ? 'সংবাদ ও সাম্প্রতিক সতর্কতা' : 'Scam News & Alerts')
+                    : (lang === 'bn' ? 'সতর্কতা ও সচেতনতা ব্লগ' : 'Scam Awareness & Educational Blog')}
             </h1>
             <p className="text-sm text-slate-600 mb-6">
                 {lang === 'bn' ? 'অনলাইন নিরাপত্তা গাইড, সাম্প্রতিক প্রতারণার ধরন ও প্রতিরোধ টিপস।' : 'Prevention guides, emerging scam trends, and digital safety tips.'}

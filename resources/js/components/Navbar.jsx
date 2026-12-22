@@ -43,7 +43,7 @@ export default function Navbar() {
                     </NavLink>
                     <NavLink to="/categories" className={navLinkClass}>{t('nav_categories')}</NavLink>
                     <NavLink to="/blog" className={navLinkClass}>{t('nav_blog')}</NavLink>
-                    <NavLink to="/blog?type=alert" className={navLinkClass}>{t('nav_news')}</NavLink>
+                    <NavLink to="/news" className={navLinkClass}>{t('nav_news')}</NavLink>
                 </nav>
 
                 <div className="hidden lg:flex items-center gap-3">
@@ -109,7 +109,7 @@ export default function Navbar() {
                     <Link to="/search" onClick={() => setOpen(false)} className="block py-2 text-sm font-medium text-slate-700">{t('nav_reports')}</Link>
                     <Link to="/categories" onClick={() => setOpen(false)} className="block py-2 text-sm font-medium text-slate-700">{t('nav_categories')}</Link>
                     <Link to="/blog" onClick={() => setOpen(false)} className="block py-2 text-sm font-medium text-slate-700">{t('nav_blog')}</Link>
-                    <Link to="/blog?type=alert" onClick={() => setOpen(false)} className="block py-2 text-sm font-medium text-slate-700">{t('nav_news')}</Link>
+                    <Link to="/news" onClick={() => setOpen(false)} className="block py-2 text-sm font-medium text-slate-700">{t('nav_news')}</Link>
                     <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
                         <button onClick={() => toggleLang()} className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold">
                             {lang === 'bn' ? 'Switch to English' : 'বাংলায় দেখুন'}
