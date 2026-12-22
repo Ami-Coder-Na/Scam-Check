@@ -124,30 +124,7 @@ export default function SubmitReportPage() {
             {error && <div className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium">{error}</div>}
 
             <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
-                {/* 1. Scam Type Pills */}
-                <div>
-                    <label className="block text-xs font-bold text-slate-900 mb-2.5">
-                        {lang === 'bn' ? 'প্রতারণার ধরন নির্বাচন করুন' : 'Select Scam Type'}
-                    </label>
-                    <div className="flex flex-wrap gap-2">
-                        {SCAM_TYPES.map((st) => (
-                            <button
-                                key={st.value}
-                                type="button"
-                                onClick={() => setForm({ ...form, scam_type: st.value })}
-                                className={`px-3.5 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer ${
-                                    form.scam_type === st.value
-                                        ? 'border-teal-600 bg-teal-600 text-white shadow-xs'
-                                        : 'border-slate-200 bg-slate-50 hover:border-teal-400 text-slate-700'
-                                }`}
-                            >
-                                {lang === 'bn' ? st.bn : st.en}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-
-                {/* 2. Core Info */}
+                {/* 1. Core Info */}
                 <div className="space-y-3">
                     <input
                         required
