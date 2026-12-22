@@ -45,7 +45,7 @@ export default function UserDashboardPage() {
     };
 
     return (
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h1 className="text-2xl font-bold text-slate-900">
@@ -95,20 +95,40 @@ export default function UserDashboardPage() {
             </div>
 
             {tab === 'reports' && (
-                <div className="space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                     {reports.map((r) => (
-                        <div key={r.id} className="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+                        <div key={r.id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden hover:border-teal-400 hover-lift transition flex flex-col justify-between group">
                             <div>
-                                <div className="text-[11px] font-mono text-slate-400">{r.tracking_id}</div>
-                                <div className="font-bold text-sm text-slate-900">{r.title}</div>
-                                <Link to={`/track/${r.tracking_id}`} className="text-xs text-teal-700 hover:underline">
-                                    {lang === 'bn' ? 'বিস্তারিত ট্র্যাক করুন' : 'Track Timeline'}
+                                <div className="h-36 w-full bg-teal-50 relative overflow-hidden border-b border-slate-100">
+                                    <img
+                                        src={`/images/categories/${r.category?.slug || 'online-shopping-scam'}.jpg`}
+                                        alt={r.entity_name}
+                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                    />
+                                    <div className="absolute top-2.5 right-2.5">
+                                        <StatusBadge status={r.status} />
+                                    </div>
+                                </div>
+                                <div className="p-4 space-y-2">
+                                    <div className="text-[11px] font-mono text-slate-500">{r.tracking_id}</div>
+                                    <div className="font-bold text-sm text-slate-900 line-clamp-2 leading-snug">{r.title}</div>
+                                </div>
+                            </div>
+                            <div className="px-4 py-3 border-t border-slate-100 bg-slate-50/60 flex items-center justify-between text-xs font-semibold">
+                                {r.is_public ? (
+                                    <Link to={`/reports/${r.slug}`} className="text-teal-700 hover:underline">
+                                        {lang === 'bn' ? 'বিস্তারিত দেখুন →' : 'View Details →'}
+                                    </Link>
+                                ) : (
+                                    <span className="text-slate-400">{lang === 'bn' ? 'অপেক্ষমাণ' : 'Pending'}</span>
+                                )}
+                                <Link to={`/track/${r.tracking_id}`} className="text-slate-600 hover:text-teal-700">
+                                    {lang === 'bn' ? 'ট্র্যাক' : 'Track'}
                                 </Link>
                             </div>
-                            <StatusBadge status={r.status} />
                         </div>
                     ))}
-                    {reports.length === 0 && <p className="text-xs text-slate-500 py-6">{lang === 'bn' ? 'কোনো রিপোর্ট পাওয়া যায়নি।' : 'No submitted reports yet.'}</p>}
+                    {reports.length === 0 && <p className="text-xs text-slate-500 py-6 col-span-full">{lang === 'bn' ? 'কোনো রিপোর্ট পাওয়া যায়নি।' : 'No submitted reports yet.'}</p>}
                 </div>
             )}
 
