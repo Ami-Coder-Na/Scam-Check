@@ -1,6 +1,6 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { LanguageProvider } from './context/LanguageContext';
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
@@ -21,6 +21,32 @@ import AuthPage from './pages/AuthPage';
 import UserDashboardPage from './pages/UserDashboardPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 
+function AnimatedRoutes() {
+    const location = useLocation();
+    return (
+        <div key={location.pathname} className="animate-page-enter">
+            <Routes location={location}>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/search" element={<SearchPage />} />
+                <Route path="/reports/:slug" element={<ReportDetailPage />} />
+                <Route path="/report" element={<SubmitReportPage />} />
+                <Route path="/track" element={<TrackReportPage />} />
+                <Route path="/track/:trackingId" element={<TrackReportPage />} />
+                <Route path="/categories" element={<CategoriesPage />} />
+                <Route path="/categories/:slug" element={<CategoriesPage />} />
+                <Route path="/entities/:uid" element={<EntityPage />} />
+                <Route path="/blog" element={<BlogPage />} />
+                <Route path="/blog/:slug" element={<BlogPage />} />
+                <Route path="/about" element={<AboutLegalPage />} />
+                <Route path="/legal" element={<AboutLegalPage />} />
+                <Route path="/login" element={<AuthPage />} />
+                <Route path="/dashboard" element={<UserDashboardPage />} />
+                <Route path="/admin" element={<AdminDashboardPage />} />
+            </Routes>
+        </div>
+    );
+}
+
 function App() {
     return (
         <LanguageProvider>
@@ -30,24 +56,7 @@ function App() {
                         <Navbar />
                         <NoticeTicker />
                         <main className="flex-1">
-                            <Routes>
-                                <Route path="/" element={<HomePage />} />
-                                <Route path="/search" element={<SearchPage />} />
-                                <Route path="/reports/:slug" element={<ReportDetailPage />} />
-                                <Route path="/report" element={<SubmitReportPage />} />
-                                <Route path="/track" element={<TrackReportPage />} />
-                                <Route path="/track/:trackingId" element={<TrackReportPage />} />
-                                <Route path="/categories" element={<CategoriesPage />} />
-                                <Route path="/categories/:slug" element={<CategoriesPage />} />
-                                <Route path="/entities/:uid" element={<EntityPage />} />
-                                <Route path="/blog" element={<BlogPage />} />
-                                <Route path="/blog/:slug" element={<BlogPage />} />
-                                <Route path="/about" element={<AboutLegalPage />} />
-                                <Route path="/legal" element={<AboutLegalPage />} />
-                                <Route path="/login" element={<AuthPage />} />
-                                <Route path="/dashboard" element={<UserDashboardPage />} />
-                                <Route path="/admin" element={<AdminDashboardPage />} />
-                            </Routes>
+                            <AnimatedRoutes />
                         </main>
                         <Footer />
                         <ScrollToTopButton />
