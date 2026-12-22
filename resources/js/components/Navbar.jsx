@@ -58,6 +58,13 @@ export default function Navbar() {
 
                     {user ? (
                         <div className="flex items-center gap-2">
+                            <Link
+                                to="/report"
+                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-teal-700 text-white text-xs font-bold hover:bg-teal-800 shadow-xs"
+                            >
+                                <FilePlus2 className="w-3.5 h-3.5" />
+                                {t('nav_submit')}
+                            </Link>
                             {user.is_staff && (
                                 <Link
                                     to="/admin"
