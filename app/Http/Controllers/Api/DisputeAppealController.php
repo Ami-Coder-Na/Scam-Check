@@ -9,6 +9,7 @@ use App\Models\DisputeRequest;
 use App\Models\Report;
 use App\Models\ReportResponse;
 use App\Services\AuditLogger;
+use App\Services\ImageOptimizerService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -61,6 +62,13 @@ class DisputeAppealController extends Controller
                 $file,
                 Str::uuid()->toString().'.'.$file->extension()
             );
+            if ($path) {
+                $abs = Storage::disk('private')->path($path);
+                $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($abs);
+                if (is_string($mime) && str_starts_with($mime, 'image/')) {
+                    (new ImageOptimizerService())->optimize($abs, $mime);
+                }
+            }
         }
 
         $dispute = DisputeRequest::create([

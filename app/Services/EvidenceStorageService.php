@@ -20,6 +20,10 @@ class EvidenceStorageService
 
     private const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
 
+    public function __construct(
+        private readonly ImageOptimizerService $optimizer = new ImageOptimizerService()
+    ) {}
+
     public function store(UploadedFile $file, Report $report, ?int $userId = null, string $evidenceType = 'screenshot'): EvidenceFile
     {
         if ($file->getSize() > self::MAX_BYTES) {
@@ -47,7 +51,6 @@ class EvidenceStorageService
             default => 'bin',
         };
 
-        $hash = hash_file('sha256', $file->getRealPath());
         $directory = 'evidence/'.now()->format('Y/m');
         $filename = Str::uuid()->toString().'.'.$extension;
         $storedPath = Storage::disk('private')->putFileAs($directory, $file, $filename);
@@ -56,6 +59,15 @@ class EvidenceStorageService
             throw new RuntimeException('Failed to store evidence file securely.');
         }
 
+        $absolutePath = Storage::disk('private')->path($storedPath);
+
+        if (str_starts_with($detectedMime, 'image/')) {
+            $this->optimizer->optimize($absolutePath, $detectedMime);
+        }
+
+        $finalSize = @filesize($absolutePath) ?: $file->getSize();
+        $hash = hash_file('sha256', $absolutePath) ?: hash_file('sha256', $file->getRealPath());
+
         return EvidenceFile::create([
             'report_id' => $report->id,
             'uploaded_by' => $userId,
@@ -63,7 +75,7 @@ class EvidenceStorageService
             'stored_path' => $storedPath,
             'disk' => 'private',
             'mime_type' => $detectedMime,
-            'file_size' => $file->getSize(),
+            'file_size' => $finalSize,
             'sha256_hash' => $hash,
             'evidence_type' => $evidenceType,
             'scan_status' => 'clean',
