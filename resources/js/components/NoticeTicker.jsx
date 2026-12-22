@@ -22,7 +22,7 @@ export default function NoticeTicker() {
     const tickerText = items.join('   •   ');
 
     return (
-        <div className="bg-[#051d2c] text-teal-100 border-b border-teal-900/60 overflow-hidden">
+        <div className="bg-[#051d2c] text-white border-b border-teal-900/60 overflow-hidden">
             <div className="max-w-[1440px] mx-auto flex items-center h-9">
                 <div className="px-3.5 h-full bg-teal-600 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 z-10 shadow-sm">
                     <Megaphone className="w-3.5 h-3.5" />

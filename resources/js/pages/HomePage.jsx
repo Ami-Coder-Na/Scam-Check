@@ -75,7 +75,7 @@ export default function HomePage() {
                     alt="ScamCheck BD Hero Banner"
                     className="absolute inset-0 w-full h-full object-cover object-right scale-105 transition-transform duration-1000"
                 />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#061e2e]/95 via-[#0a364d]/85 to-[#072538]/30" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#051a28]/95 via-[#082d42]/90 to-[#062133]/55" />
                 <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-16 lg:py-24 relative z-10">
                     <div className="max-w-3xl animate-fade-in-up">
                         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-500/20 border border-teal-400/35 text-teal-200 text-xs font-semibold mb-5 backdrop-blur-xs">
@@ -125,7 +125,7 @@ export default function HomePage() {
                                     key={item.key}
                                     type="button"
                                     onClick={() => quickFilter(item.key)}
-                                    className="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-teal-500/30 border border-white/20 hover:border-teal-300/50 text-white font-medium transition-all hover:-translate-y-0.5 cursor-pointer"
+                                    className="px-3.5 py-1.5 rounded-full bg-slate-900/60 hover:bg-teal-600/80 border border-white/25 text-white font-medium transition-all hover:-translate-y-0.5 cursor-pointer"
                                 >
                                     {item.label}
                                 </button>
@@ -262,7 +262,7 @@ export default function HomePage() {
                                     </p>
                                 )}
 
-                                <div className="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                                <div className="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
                                     <div className="flex flex-wrap items-center gap-2.5">
                                         {r.district && (
                                             <span className="inline-flex items-center gap-1">
@@ -279,10 +279,10 @@ export default function HomePage() {
                                     </div>
                                     <div className="flex items-center gap-3 font-medium">
                                         <span className="inline-flex items-center gap-1">
-                                            <Eye className="w-3.5 h-3.5 text-slate-400" /> {r.views_count ?? 0}
+                                            <Eye className="w-3.5 h-3.5 text-slate-500" /> {r.views_count ?? 0}
                                         </span>
                                         <span className="inline-flex items-center gap-1">
-                                            <MessageSquare className="w-3.5 h-3.5 text-slate-400" /> {r.comments_count ?? 0}
+                                            <MessageSquare className="w-3.5 h-3.5 text-slate-500" /> {r.comments_count ?? 0}
                                         </span>
                                     </div>
                                 </div>
@@ -321,7 +321,7 @@ export default function HomePage() {
                                         {lang === 'bn' ? art.excerpt_bn : art.excerpt_en}
                                     </p>
                                 </div>
-                                <div className="mt-4 text-[11px] text-slate-400 font-medium">
+                                <div className="mt-4 text-[11px] text-slate-600 font-medium">
                                     {new Date(art.published_at).toLocaleDateString()}
                                 </div>
                             </Link>

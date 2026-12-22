@@ -37,7 +37,7 @@ export default function Footer() {
                             <div className="text-[11px] text-teal-300 font-medium">{t('tagline')}</div>
                         </div>
                     </div>
-                    <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
+                    <p className="text-xs text-slate-300 leading-relaxed max-w-sm">
                         {lang === 'bn'
                             ? 'অনলাইনের প্রতারণা, ভুয়া ব্যবসা ও বিভিন্ন ধরনের জালিয়াতি প্রতিরোধে বাংলাদেশের একটি কমিউনিটি-ভিত্তিক সচেতনতা ও যাচাইকরণ প্ল্যাটফর্ম।'
                             : 'A community-driven scam reporting and awareness platform helping citizens in Bangladesh verify before transacting.'}
@@ -99,7 +99,7 @@ export default function Footer() {
                 <div className="lg:col-span-4">
                     <div className="bg-white/5 border border-white/10 rounded-2xl p-5 backdrop-blur-xs">
                         <h4 className="text-sm font-bold text-white mb-1.5">{t('newsletter_title')}</h4>
-                        <p className="text-xs text-slate-400 mb-4 leading-relaxed">{t('newsletter_desc')}</p>
+                        <p className="text-xs text-slate-300 mb-4 leading-relaxed">{t('newsletter_desc')}</p>
                         <form onSubmit={handleSubscribe} className="flex gap-2">
                             <input
                                 type="email"
@@ -122,9 +122,9 @@ export default function Footer() {
                 </div>
             </div>
 
-            <div className="border-t border-white/10 bg-[#031019] py-5 px-4 text-center text-xs text-slate-400">
-                <p className="max-w-4xl mx-auto mb-1.5 text-slate-400 leading-relaxed">{t('disclaimer_short')}</p>
-                <p className="text-slate-500">© {new Date().getFullYear()} ScamCheck BD. All rights reserved.</p>
+            <div className="border-t border-white/10 bg-[#031019] py-5 px-4 text-center text-xs text-slate-300">
+                <p className="max-w-4xl mx-auto mb-1.5 text-slate-300 leading-relaxed">{t('disclaimer_short')}</p>
+                <p className="text-slate-400">© {new Date().getFullYear()} ScamCheck BD. All rights reserved.</p>
             </div>
         </footer>
     );

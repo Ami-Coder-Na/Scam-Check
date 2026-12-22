@@ -10,12 +10,12 @@ const STATUS_MAP = {
     community_reported: {
         en: 'Community Reported',
         bn: 'কমিউনিটি রিপোর্ট',
-        cls: 'bg-sky-50 text-sky-700 border-sky-200',
+        cls: 'bg-sky-50 text-sky-800 border-sky-200',
     },
     under_review: {
         en: 'Under Review',
         bn: 'পর্যালোচনাধীন',
-        cls: 'bg-rose-50 text-rose-700 border-rose-200',
+        cls: 'bg-rose-50 text-rose-800 border-rose-200',
     },
     evidence_requested: {
         en: 'Evidence Requested',
@@ -25,7 +25,7 @@ const STATUS_MAP = {
     reviewed_evidence_available: {
         en: 'Reviewed – Evidence Available',
         bn: 'যাচাইকৃত (প্রমাণসহ)',
-        cls: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        cls: 'bg-emerald-50 text-emerald-800 border-emerald-200',
     },
     disputed: {
         en: 'Disputed',
