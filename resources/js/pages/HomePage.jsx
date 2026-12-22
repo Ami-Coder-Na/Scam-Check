@@ -143,17 +143,17 @@ export default function HomePage() {
                             ))}
                         </div>
 
-                        <div className="mt-8 flex flex-wrap gap-3.5">
+                        <div className="mt-8 grid grid-cols-2 sm:flex sm:flex-wrap gap-3">
                             <Link
                                 to="/report"
-                                className="px-6 py-3 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold text-sm inline-flex items-center gap-2 shadow-lg hover:-translate-y-0.5 transition-all"
+                                className="px-4 sm:px-6 py-3 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold text-sm inline-flex items-center justify-center gap-2 shadow-lg hover:-translate-y-0.5 transition-all"
                             >
-                                <FilePlus2 className="w-4 h-4" />
+                                <FilePlus2 className="w-4 h-4 shrink-0" />
                                 {t('cta_report')}
                             </Link>
                             <Link
                                 to="/search"
-                                className="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm inline-flex items-center gap-2 backdrop-blur-xs hover:-translate-y-0.5 transition-all"
+                                className="px-4 sm:px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm inline-flex items-center justify-center gap-2 backdrop-blur-xs hover:-translate-y-0.5 transition-all"
                             >
                                 {t('cta_explore')}
                             </Link>
