@@ -39,6 +39,7 @@ export default function Navbar() {
                     <NavLink to="/report" className={navLinkClass}>{t('nav_submit')}</NavLink>
                     <NavLink to="/categories" className={navLinkClass}>{t('nav_categories')}</NavLink>
                     <NavLink to="/blog" className={navLinkClass}>{t('nav_blog')}</NavLink>
+                    <NavLink to="/blog?type=alert" className={navLinkClass}>{t('nav_news')}</NavLink>
                     <NavLink to="/track" className={navLinkClass}>{t('nav_track')}</NavLink>
                     <NavLink to="/about" className={navLinkClass}>{t('nav_about')}</NavLink>
                 </nav>
@@ -107,6 +108,7 @@ export default function Navbar() {
                     <Link to="/report" onClick={() => setOpen(false)} className="block py-2 text-sm font-medium text-teal-700 font-semibold">{t('nav_submit')}</Link>
                     <Link to="/categories" onClick={() => setOpen(false)} className="block py-2 text-sm font-medium text-slate-700">{t('nav_categories')}</Link>
                     <Link to="/blog" onClick={() => setOpen(false)} className="block py-2 text-sm font-medium text-slate-700">{t('nav_blog')}</Link>
+                    <Link to="/blog?type=alert" onClick={() => setOpen(false)} className="block py-2 text-sm font-medium text-slate-700">{t('nav_news')}</Link>
                     <Link to="/track" onClick={() => setOpen(false)} className="block py-2 text-sm font-medium text-slate-700">{t('nav_track')}</Link>
                     <Link to="/about" onClick={() => setOpen(false)} className="block py-2 text-sm font-medium text-slate-700">{t('nav_about')}</Link>
                     <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
