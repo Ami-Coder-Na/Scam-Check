@@ -116,8 +116,8 @@ export default function ReportDetailPage() {
                 </div>
             )}
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-                <div className="lg:col-span-2 space-y-6">
+            <div className={related.length > 0 ? 'grid grid-cols-1 lg:grid-cols-3 gap-6 items-start' : 'max-w-4xl mx-auto space-y-6'}>
+                <div className={related.length > 0 ? 'lg:col-span-2 space-y-6' : 'space-y-6'}>
             {/* Main Card */}
             <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
                 {/* Top Evidence / Category Image Slider */}
