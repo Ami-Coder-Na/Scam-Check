@@ -380,25 +380,47 @@ export default function HomePage() {
 
             {/* FAQ Section (Right Before Footer) */}
             <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mt-14">
-                <h2 className="text-xl font-bold text-slate-900 border-l-4 border-teal-600 pl-3 mb-5">{t('faq_title')}</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {FAQS.map((item, idx) => (
-                        <div key={idx} className="bg-white rounded-xl border border-slate-200 overflow-hidden transition-shadow hover:shadow-xs">
-                            <button
-                                type="button"
-                                onClick={() => setOpenFaq(openFaq === idx ? -1 : idx)}
-                                className="w-full px-4 py-3.5 text-left flex items-center justify-between text-xs font-bold text-slate-900 cursor-pointer"
+                <div className="flex items-center justify-between mb-5">
+                    <h2 className="text-xl font-bold text-slate-900 border-l-4 border-teal-600 pl-3">{t('faq_title')}</h2>
+                    <Link to="/about" className="text-xs font-semibold text-teal-700 hover:underline">
+                        {lang === 'bn' ? 'নীতিমালা দেখুন →' : 'View Policies →'}
+                    </Link>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                    {FAQS.map((item, idx) => {
+                        const isOpen = openFaq === idx;
+                        return (
+                            <div
+                                key={idx}
+                                className={`bg-white rounded-2xl border transition-all duration-200 overflow-hidden ${
+                                    isOpen ? 'border-teal-400 shadow-sm' : 'border-slate-200 hover:border-slate-300'
+                                }`}
                             >
-                                <span>{lang === 'bn' ? item.q_bn : item.q_en}</span>
-                                <ChevronDown className={`w-4 h-4 text-teal-600 transition-transform duration-200 ${openFaq === idx ? 'rotate-180' : ''}`} />
-                            </button>
-                            {openFaq === idx && (
-                                <div className="px-4 pb-3.5 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-2.5 animate-fade-in-up">
-                                    {lang === 'bn' ? item.a_bn : item.a_en}
-                                </div>
-                            )}
-                        </div>
-                    ))}
+                                <button
+                                    type="button"
+                                    onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-3 cursor-pointer"
+                                >
+                                    <div className="flex items-center gap-3">
+                                        <span className={`w-7 h-7 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 transition-colors ${
+                                            isOpen ? 'bg-teal-600 text-white' : 'bg-teal-50 text-teal-700'
+                                        }`}>
+                                            0{idx + 1}
+                                        </span>
+                                        <span className="text-sm font-bold text-slate-900">
+                                            {lang === 'bn' ? item.q_bn : item.q_en}
+                                        </span>
+                                    </div>
+                                    <ChevronDown className={`w-4 h-4 text-teal-600 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                                </button>
+                                {isOpen && (
+                                    <div className="px-5 pb-4 pl-15 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-3 animate-fade-in-up">
+                                        {lang === 'bn' ? item.a_bn : item.a_en}
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    })}
                 </div>
             </section>
         </div>
