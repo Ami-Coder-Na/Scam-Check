@@ -91,21 +91,12 @@ export default function SearchPage() {
                     </button>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
                     <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} className="px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white">
                         <option value="">{lang === 'bn' ? 'সব ক্যাটাগরি' : 'All Categories'}</option>
                         {categories.map((c) => (
                             <option key={c.id} value={c.slug}>{lang === 'bn' ? c.name_bn : c.name_en}</option>
                         ))}
-                    </select>
-
-                    <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white">
-                        <option value="">{lang === 'bn' ? 'সব অবস্থা (Status)' : 'All Statuses'}</option>
-                        <option value="community_reported">{lang === 'bn' ? 'কমিউনিটি রিপোর্ট' : 'Community Reported'}</option>
-                        <option value="under_review">{lang === 'bn' ? 'পর্যালোচনাধীন' : 'Under Review'}</option>
-                        <option value="reviewed_evidence_available">{lang === 'bn' ? 'যাচাইকৃত (প্রমাণসহ)' : 'Reviewed – Evidence Available'}</option>
-                        <option value="disputed">{lang === 'bn' ? 'ডিসপিউটেড' : 'Disputed'}</option>
-                        <option value="resolved">{lang === 'bn' ? 'সমাধানকৃত' : 'Resolved'}</option>
                     </select>
 
                     <select value={district} onChange={(e) => { setDistrict(e.target.value); setPage(1); }} className="px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white">
