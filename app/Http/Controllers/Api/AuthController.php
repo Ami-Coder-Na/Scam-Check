@@ -108,6 +108,24 @@ class AuthController extends Controller
         return response()->json(['user' => $this->formatUser($user->load('roles'))]);
     }
 
+    public function changePassword(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'confirmed', Password::min(6)],
+        ]);
+
+        $user = $request->user();
+        if (!Hash::check($validated['current_password'], $user->password)) {
+            return response()->json(['message' => 'Current password is incorrect.'], 422);
+        }
+
+        $user->update(['password' => $validated['password']]);
+        AuditLogger::log('user.password_changed', $user, null, null, $user->id, $request);
+
+        return response()->json(['message' => 'Password updated successfully.']);
+    }
+
     private function formatUser(User $user): array
     {
         return [
