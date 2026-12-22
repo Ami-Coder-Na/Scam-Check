@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { Bell, Bookmark, FileText, Check } from 'lucide-react';
+import { Bell, Bookmark, FileText, Check, User, Lock } from 'lucide-react';
 import api from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../context/LanguageContext';
@@ -13,6 +13,9 @@ export default function UserDashboardPage() {
     const [reports, setReports] = useState([]);
     const [bookmarks, setBookmarks] = useState([]);
     const [notifications, setNotifications] = useState([]);
+    const [pwForm, setPwForm] = useState({ current_password: '', password: '', password_confirmation: '' });
+    const [pwMsg, setPwMsg] = useState('');
+    const [pwErr, setPwErr] = useState('');
 
     useEffect(() => {
         if (!user) return;
@@ -26,6 +29,19 @@ export default function UserDashboardPage() {
     const markAllRead = async () => {
         await api.post('/notifications/read-all');
         setNotifications((list) => list.map((n) => ({ ...n, read_at: new Date().toISOString() })));
+    };
+
+    const handleChangePassword = async (e) => {
+        e.preventDefault();
+        setPwMsg('');
+        setPwErr('');
+        try {
+            const { data } = await api.post('/auth/change-password', pwForm);
+            setPwMsg(lang === 'bn' ? 'পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে!' : data.message);
+            setPwForm({ current_password: '', password: '', password_confirmation: '' });
+        } catch (err) {
+            setPwErr(err.response?.data?.message || 'Failed to update password.');
+        }
     };
 
     return (
@@ -42,7 +58,28 @@ export default function UserDashboardPage() {
                 </Link>
             </div>
 
-            <div className="flex gap-2 border-b border-slate-200 pb-2 text-xs font-semibold">
+            {/* User Info & Stats Summary */}
+            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs grid grid-cols-1 sm:grid-cols-4 gap-4 items-center">
+                <div className="sm:col-span-2 flex items-center gap-3.5">
+                    <div className="w-12 h-12 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+                        <User className="w-6 h-6" />
+                    </div>
+                    <div className="text-xs">
+                        <div className="text-base font-bold text-slate-900">{user?.name}</div>
+                        <div className="text-slate-600">{user?.phone || user?.email}</div>
+                    </div>
+                </div>
+                <div className="bg-slate-50 rounded-xl p-3 text-center">
+                    <div className="text-xl font-extrabold text-teal-700">{reports.length}</div>
+                    <div className="text-[11px] font-medium text-slate-600">{lang === 'bn' ? 'মোট রিপোর্ট করেছেন' : 'Total Reports'}</div>
+                </div>
+                <div className="bg-slate-50 rounded-xl p-3 text-center">
+                    <div className="text-xl font-extrabold text-slate-900">{bookmarks.length}</div>
+                    <div className="text-[11px] font-medium text-slate-600">{lang === 'bn' ? 'সংরক্ষিত রিপোর্ট' : 'Saved Reports'}</div>
+                </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-2 text-xs font-semibold">
                 <button onClick={() => setTab('reports')} className={`px-4 py-2 rounded-lg inline-flex items-center gap-1.5 cursor-pointer ${tab === 'reports' ? 'bg-teal-50 text-teal-800' : 'text-slate-600'}`}>
                     <FileText className="w-4 h-4" /> {lang === 'bn' ? 'আমার রিপোর্ট' : 'My Reports'} ({reports.length})
                 </button>
@@ -51,6 +88,9 @@ export default function UserDashboardPage() {
                 </button>
                 <button onClick={() => setTab('notifications')} className={`px-4 py-2 rounded-lg inline-flex items-center gap-1.5 cursor-pointer ${tab === 'notifications' ? 'bg-teal-50 text-teal-800' : 'text-slate-600'}`}>
                     <Bell className="w-4 h-4" /> {lang === 'bn' ? 'নোটিফিকেশন' : 'Notifications'} ({notifications.filter((n) => !n.read_at).length})
+                </button>
+                <button onClick={() => setTab('password')} className={`px-4 py-2 rounded-lg inline-flex items-center gap-1.5 cursor-pointer ${tab === 'password' ? 'bg-teal-50 text-teal-800' : 'text-slate-600'}`}>
+                    <Lock className="w-4 h-4" /> {lang === 'bn' ? 'পাসওয়ার্ড পরিবর্তন' : 'Change Password'}
                 </button>
             </div>
 
@@ -98,6 +138,20 @@ export default function UserDashboardPage() {
                         </div>
                     ))}
                 </div>
+            )}
+
+            {tab === 'password' && (
+                <form onSubmit={handleChangePassword} className="bg-white rounded-2xl border border-slate-200 p-6 max-w-md space-y-3 text-xs">
+                    <h3 className="text-sm font-bold text-slate-900">{lang === 'bn' ? 'পাসওয়ার্ড পরিবর্তন করুন' : 'Change Your Password'}</h3>
+                    {pwMsg && <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800">{pwMsg}</div>}
+                    {pwErr && <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700">{pwErr}</div>}
+                    <input required type="password" placeholder={lang === 'bn' ? 'বর্তমান পাসওয়ার্ড *' : 'Current Password *'} value={pwForm.current_password} onChange={(e) => setPwForm({ ...pwForm, current_password: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
+                    <input required type="password" placeholder={lang === 'bn' ? 'নতুন পাসওয়ার্ড *' : 'New Password *'} value={pwForm.password} onChange={(e) => setPwForm({ ...pwForm, password: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
+                    <input required type="password" placeholder={lang === 'bn' ? 'নতুন পাসওয়ার্ড নিশ্চিত করুন *' : 'Confirm New Password *'} value={pwForm.password_confirmation} onChange={(e) => setPwForm({ ...pwForm, password_confirmation: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
+                    <button type="submit" className="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold cursor-pointer">
+                        {lang === 'bn' ? 'আপডেট করুন' : 'Update Password'}
+                    </button>
+                </form>
             )}
         </div>
     );
