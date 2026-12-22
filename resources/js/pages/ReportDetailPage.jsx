@@ -22,6 +22,7 @@ export default function ReportDetailPage() {
     const [modal, setModal] = useState(null); // 'dispute' | 'response' | 'abuse' | null
     const [formState, setFormState] = useState({});
     const [activeImg, setActiveImg] = useState(0);
+    const [copied, setCopied] = useState(false);
 
     const load = async () => {
         setLoading(true);
@@ -52,9 +53,21 @@ export default function ReportDetailPage() {
         setReport((r) => ({ ...r, is_bookmarked: data.bookmarked }));
     };
 
-    const handleShare = () => {
-        navigator.clipboard?.writeText(window.location.href);
-        setFeedbackMsg(lang === 'bn' ? 'লিংক কপি করা হয়েছে!' : 'Report link copied to clipboard!');
+    const handleShare = async () => {
+        const url = window.location.href;
+        try {
+            await navigator.clipboard.writeText(url);
+        } catch {
+            const el = document.createElement('textarea');
+            el.value = url;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+        }
+        setCopied(true);
+        setFeedbackMsg(lang === 'bn' ? 'রিপোর্টের লিংক কপি করা হয়েছে!' : 'Report link copied to clipboard!');
+        setTimeout(() => setCopied(false), 2500);
     };
 
     const submitComment = async (e) => {
@@ -308,9 +321,9 @@ export default function ReportDetailPage() {
                         <Bookmark className="w-3.5 h-3.5" />
                         {report.is_bookmarked ? (lang === 'bn' ? 'সংরক্ষিত' : 'Saved') : (lang === 'bn' ? 'সেভ করুন' : 'Bookmark')}
                     </button>
-                    <button onClick={handleShare} className="px-3.5 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer">
+                    <button onClick={handleShare} className={`px-3.5 py-2 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${copied ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'border-slate-200 hover:bg-slate-50'}`}>
                         <Share2 className="w-3.5 h-3.5" />
-                        {lang === 'bn' ? 'শেয়ার' : 'Share'}
+                        {copied ? (lang === 'bn' ? 'কপি হয়েছে ✓' : 'Copied ✓') : (lang === 'bn' ? 'শেয়ার' : 'Share')}
                     </button>
 
                     <div className="ml-auto flex flex-wrap gap-2">
