@@ -212,9 +212,9 @@ export default function HomePage() {
                 </div>
             </section>
 
-            {/* Recent Reports + Victim CTA Card */}
-            <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mt-14 grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2">
+            {/* Recent Reports */}
+            <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mt-14">
+                <div>
                     <div className="flex items-center justify-between mb-4">
                         <h2 className="text-xl font-bold text-slate-900 border-l-4 border-teal-600 pl-3">
                             {t('recent_reports')}
@@ -284,25 +284,6 @@ export default function HomePage() {
                             </Link>
                         ))}
                     </div>
-                </div>
-
-                {/* Victim CTA */}
-                <div className="bg-gradient-to-br from-[#072538] via-[#0b3b52] to-[#0f5c6e] text-white rounded-2xl p-6 flex flex-col justify-between shadow-lg relative overflow-hidden">
-                    <div className="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-teal-400/10 blur-xl" />
-                    <div className="relative z-10">
-                        <div className="w-12 h-12 rounded-xl bg-rose-500/20 border border-rose-400/30 flex items-center justify-center text-rose-300 mb-4 animate-float-slow">
-                            <AlertTriangle className="w-6 h-6" />
-                        </div>
-                        <h3 className="text-xl font-bold leading-snug mb-2.5">{t('victim_cta_title')}</h3>
-                        <p className="text-sm text-slate-200 leading-relaxed mb-6">{t('victim_cta_desc')}</p>
-                    </div>
-                    <Link
-                        to="/report"
-                        className="relative z-10 w-full py-3.5 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold text-sm text-center inline-flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5 shadow-md"
-                    >
-                        {t('report_now')}
-                        <ArrowRight className="w-4 h-4" />
-                    </Link>
                 </div>
             </section>
 
