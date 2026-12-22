@@ -4,14 +4,17 @@ import { MapPin, ArrowRight, ShieldAlert } from 'lucide-react';
 import { useLang } from '../context/LanguageContext';
 
 const DISTRICTS = [
-    { name: 'Rangpur', bn: 'রংপুর', x: 115, y: 65 },
-    { name: 'Mymensingh', bn: 'ময়মনসিংহ', x: 185, y: 120 },
-    { name: 'Sylhet', bn: 'সিলেট', x: 265, y: 125 },
-    { name: 'Rajshahi', bn: 'রাজশাহী', x: 95, y: 155 },
-    { name: 'Dhaka', bn: 'ঢাকা', x: 175, y: 195 },
-    { name: 'Khulna', bn: 'খুলনা', x: 115, y: 270 },
-    { name: 'Barishal', bn: 'বরিশাল', x: 180, y: 280 },
-    { name: 'Chattogram', bn: 'চট্টগ্রাম', x: 265, y: 275 },
+    { name: 'Dinajpur', bn: 'দিনাজপুর', top: '13%', left: '12%' },
+    { name: 'Rangpur', bn: 'রংপুর', top: '17%', left: '31%' },
+    { name: 'Rajshahi', bn: 'রাজশাহী', top: '34%', left: '15%' },
+    { name: 'Bogura', bn: 'বগুড়া', top: '29%', left: '29%' },
+    { name: 'Mymensingh', bn: 'ময়মনসিংহ', top: '32%', left: '53%' },
+    { name: 'Sylhet', bn: 'সিলেট', top: '32%', left: '80%' },
+    { name: 'Dhaka', bn: 'ঢাকা', top: '45%', left: '51%' },
+    { name: 'Cumilla', bn: 'কুমিল্লা', top: '53%', left: '63%' },
+    { name: 'Khulna', bn: 'খুলনা', top: '69%', left: '29%' },
+    { name: 'Barishal', bn: 'বরিশাল', top: '66%', left: '49%' },
+    { name: 'Chattogram', bn: 'চট্টগ্রাম', top: '70%', left: '78%' },
 ];
 
 export default function BangladeshMapSection({ districtStats = [] }) {
@@ -19,68 +22,49 @@ export default function BangladeshMapSection({ districtStats = [] }) {
     const [selected, setSelected] = useState('Dhaka');
 
     const countMap = Object.fromEntries(districtStats.map((d) => [d.district, Number(d.total)]));
-    const activeDistrict = DISTRICTS.find((d) => d.name === selected) || DISTRICTS[4];
+    const activeDistrict = DISTRICTS.find((d) => d.name === selected) || DISTRICTS[6];
     const activeCount = countMap[activeDistrict.name] || 0;
 
     return (
         <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mt-14">
             <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                {/* Left: Interactive SVG Map of Bangladesh */}
+                {/* Left: Authentic Bangladesh Map with Dynamic Pins */}
                 <div className="lg:col-span-5 flex flex-col items-center">
-                    <div className="relative w-full max-w-[340px] aspect-[340/380] bg-gradient-to-b from-teal-50/60 to-sky-50/60 rounded-2xl border border-teal-100 p-4">
-                        <svg viewBox="0 0 340 380" className="w-full h-full drop-shadow-xs">
-                            {/* Stylized Bangladesh Map Silhouette */}
-                            <path
-                                d="M105,30 L145,25 L165,55 L195,85 L235,95 L295,105 L305,140 L275,165 L255,195 L275,235 L300,295 L285,355 L260,340 L245,285 L215,275 L195,315 L155,320 L125,335 L90,320 L80,260 L65,215 L55,155 L75,105 L85,60 Z"
-                                fill="#e6f4f1"
-                                stroke="#0d9488"
-                                strokeWidth="2.5"
-                                strokeLinejoin="round"
-                            />
+                    <div className="relative w-full max-w-[360px] rounded-2xl bg-gradient-to-b from-teal-50/50 to-sky-50/50 border border-teal-100 p-3">
+                        <img
+                            src="/images/bangladesh-map.png"
+                            alt="Bangladesh Scam Map"
+                            className="w-full h-auto block select-none"
+                        />
+                        {DISTRICTS.map((d) => {
+                            const count = countMap[d.name] || 0;
+                            const isSelected = selected === d.name;
+                            const hasReports = count > 0;
 
-                            {/* Interactive District Pins */}
-                            {DISTRICTS.map((d) => {
-                                const count = countMap[d.name] || 0;
-                                const isSelected = selected === d.name;
-                                const hasReports = count > 0;
-
-                                return (
-                                    <g
-                                        key={d.name}
-                                        onClick={() => setSelected(d.name)}
-                                        className="cursor-pointer"
+                            return (
+                                <button
+                                    key={d.name}
+                                    type="button"
+                                    onClick={() => setSelected(d.name)}
+                                    style={{ top: d.top, left: d.left }}
+                                    title={`${lang === 'bn' ? d.bn : d.name}: ${count}`}
+                                    className="absolute -translate-x-1/2 -translate-y-1/2 group cursor-pointer focus:outline-none"
+                                >
+                                    {hasReports && (
+                                        <span className="absolute inset-0 -m-1.5 rounded-full bg-rose-500/40 animate-ping" />
+                                    )}
+                                    <span
+                                        className={`relative flex items-center justify-center rounded-full border-2 border-white shadow-md transition-transform ${
+                                            isSelected ? 'scale-125 ring-2 ring-slate-900' : 'group-hover:scale-110'
+                                        } ${
+                                            hasReports ? 'w-5 h-5 bg-rose-600 text-white text-[9px] font-bold' : 'w-3.5 h-3.5 bg-teal-700'
+                                        }`}
                                     >
-                                        {hasReports && (
-                                            <circle
-                                                cx={d.x}
-                                                cy={d.y}
-                                                r={isSelected ? 18 : 14}
-                                                fill="#e11d48"
-                                                opacity="0.25"
-                                                className="animate-ping"
-                                                style={{ transformOrigin: `${d.x}px ${d.y}px` }}
-                                            />
-                                        )}
-                                        <circle
-                                            cx={d.x}
-                                            cy={d.y}
-                                            r={isSelected ? 9 : 7}
-                                            fill={hasReports ? '#e11d48' : '#0f766e'}
-                                            stroke="#ffffff"
-                                            strokeWidth="2.5"
-                                        />
-                                        <text
-                                            x={d.x}
-                                            y={d.y + 19}
-                                            textAnchor="middle"
-                                            className="text-[10px] font-bold fill-slate-800 select-none"
-                                        >
-                                            {lang === 'bn' ? d.bn : d.name}
-                                        </text>
-                                    </g>
-                                );
-                            })}
-                        </svg>
+                                        {hasReports ? count : ''}
+                                    </span>
+                                </button>
+                            );
+                        })}
                     </div>
                 </div>
 
