@@ -52,10 +52,21 @@ export default function HomePage() {
     const [query, setQuery] = useState('');
     const [data, setData] = useState(null);
     const [openFaq, setOpenFaq] = useState(0);
+    const [slideIdx, setSlideIdx] = useState(0);
+    const [paused, setPaused] = useState(false);
 
     useEffect(() => {
         api.get('/home').then((res) => setData(res.data)).catch(() => {});
     }, []);
+
+    const reportsList = data?.recent_reports || [];
+    useEffect(() => {
+        if (paused || reportsList.length <= 1) return;
+        const timer = setInterval(() => {
+            setSlideIdx((prev) => (prev + 1) % reportsList.length);
+        }, 3500);
+        return () => clearInterval(timer);
+    }, [paused, reportsList.length]);
 
     const handleSearch = (e) => {
         e.preventDefault();
@@ -223,13 +234,21 @@ export default function HomePage() {
                             {t('view_all_reports')} <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
                         </Link>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                        {(data?.recent_reports || []).map((r) => (
-                            <Link
-                                key={r.id}
-                                to={`/reports/${r.slug}`}
-                                className="bg-white rounded-2xl border border-slate-200 overflow-hidden hover:border-teal-400 hover-lift transition flex flex-col justify-between group"
-                            >
+                    <div
+                        className="overflow-hidden"
+                        onMouseEnter={() => setPaused(true)}
+                        onMouseLeave={() => setPaused(false)}
+                    >
+                        <div
+                            className="flex transition-transform duration-700 ease-in-out -mx-2.5"
+                            style={{ transform: `translateX(-${slideIdx * 25}%)` }}
+                        >
+                            {[...reportsList, ...reportsList].map((r, idx) => (
+                                <div key={`${r.id}-${idx}`} className="w-full sm:w-1/2 lg:w-1/4 shrink-0 px-2.5">
+                                    <Link
+                                        to={`/reports/${r.slug}`}
+                                        className="bg-white rounded-2xl border border-slate-200 overflow-hidden hover:border-teal-400 hover-lift transition flex flex-col justify-between group h-full"
+                                    >
                                 <div>
                                     {/* Large Top Thumbnail */}
                                     <div className="h-44 w-full bg-teal-50 relative overflow-hidden border-b border-slate-100">
@@ -288,8 +307,10 @@ export default function HomePage() {
                                         </span>
                                     </div>
                                 </div>
-                            </Link>
-                        ))}
+                                    </Link>
+                                </div>
+                            ))}
+                        </div>
                     </div>
                 </div>
             </section>
