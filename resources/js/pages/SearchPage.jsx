@@ -125,16 +125,6 @@ export default function SearchPage() {
                 )}
             </form>
 
-            {/* Disclaimer Banner */}
-            <div className="mb-6 bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex items-start gap-2.5 text-xs text-amber-900">
-                <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                <p>
-                    {lang === 'bn'
-                        ? 'গুরুত্বপূর্ণ: এখানে প্রদর্শিত রিপোর্টগুলো কমিউনিটির অভিযোগ ও মডারেটর রিভিউয়ের ফলাফল। কোনো রিপোর্ট থাকা মানেই চূড়ান্ত আইনি দোষী প্রমাণিত হওয়া নয়।'
-                        : 'Important: Listed reports represent community allegations and moderation reviews—not legal determinations of guilt.'}
-                </p>
-            </div>
-
             {/* Similar Entities */}
             {similarEntities.length > 0 && (
                 <div className="mb-6">
