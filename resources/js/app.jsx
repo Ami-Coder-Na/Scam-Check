@@ -1,0 +1,56 @@
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { LanguageProvider } from './context/LanguageContext';
+import { AuthProvider } from './context/AuthContext';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import HomePage from './pages/HomePage';
+import SearchPage from './pages/SearchPage';
+import ReportDetailPage from './pages/ReportDetailPage';
+import SubmitReportPage from './pages/SubmitReportPage';
+import TrackReportPage from './pages/TrackReportPage';
+import CategoriesPage from './pages/CategoriesPage';
+import EntityPage from './pages/EntityPage';
+import BlogPage from './pages/BlogPage';
+import AboutLegalPage from './pages/AboutLegalPage';
+import AuthPage from './pages/AuthPage';
+import UserDashboardPage from './pages/UserDashboardPage';
+import AdminDashboardPage from './pages/AdminDashboardPage';
+
+function App() {
+    return (
+        <LanguageProvider>
+            <AuthProvider>
+                <BrowserRouter>
+                    <div className="min-h-screen flex flex-col bg-slate-50">
+                        <Navbar />
+                        <main className="flex-1">
+                            <Routes>
+                                <Route path="/" element={<HomePage />} />
+                                <Route path="/search" element={<SearchPage />} />
+                                <Route path="/reports/:slug" element={<ReportDetailPage />} />
+                                <Route path="/report" element={<SubmitReportPage />} />
+                                <Route path="/track" element={<TrackReportPage />} />
+                                <Route path="/track/:trackingId" element={<TrackReportPage />} />
+                                <Route path="/categories" element={<CategoriesPage />} />
+                                <Route path="/categories/:slug" element={<CategoriesPage />} />
+                                <Route path="/entities/:uid" element={<EntityPage />} />
+                                <Route path="/blog" element={<BlogPage />} />
+                                <Route path="/blog/:slug" element={<BlogPage />} />
+                                <Route path="/about" element={<AboutLegalPage />} />
+                                <Route path="/legal" element={<AboutLegalPage />} />
+                                <Route path="/login" element={<AuthPage />} />
+                                <Route path="/dashboard" element={<UserDashboardPage />} />
+                                <Route path="/admin" element={<AdminDashboardPage />} />
+                            </Routes>
+                        </main>
+                        <Footer />
+                    </div>
+                </BrowserRouter>
+            </AuthProvider>
+        </LanguageProvider>
+    );
+}
+
+createRoot(document.getElementById('root')).render(<App />);

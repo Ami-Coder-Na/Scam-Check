@@ -1,0 +1,372 @@
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+    Search, FilePlus2, ShieldCheck, Users, ArrowRight, ShoppingCart, Globe,
+    Smartphone, Briefcase, TrendingUp, IdCard, MoreHorizontal, AlertTriangle,
+    ChevronDown, Calendar, MapPin, CheckCircle2, FileText
+} from 'lucide-react';
+import api from '../lib/api';
+import { useLang } from '../context/LanguageContext';
+import StatusBadge from '../components/StatusBadge';
+
+const ICON_MAP = {
+    'shopping-cart': ShoppingCart,
+    'facebook': Globe,
+    'globe': Globe,
+    'trending-up': TrendingUp,
+    'briefcase': Briefcase,
+    'smartphone': Smartphone,
+    'id-card': IdCard,
+};
+
+const FAQS = [
+    {
+        q_bn: 'রিপোর্ট করার পর কী হয়?',
+        a_bn: 'জমা দেওয়া প্রতিটি রিপোর্ট প্রথমে মডারেটরদের দ্বারা পর্যালোচনা করা হয়। তথ্য ও প্রমাণ যাচাইয়ের পর উপযুক্ত রিপোর্টগুলো জনস্বার্থে প্রকাশ করা হয়।',
+        q_en: 'What happens after I submit a report?',
+        a_en: 'Every submitted report enters our moderation queue. Moderators review the details and evidence before publishing eligible reports for public awareness.',
+    },
+    {
+        q_bn: 'কারো নামে রিপোর্ট দেখলে কী বুঝব?',
+        a_bn: 'একটি রিপোর্ট মানে হলো কমিউনিটির কোনো সদস্যের অভিযোগ যা মডারেটর রিভিউ করেছেন। এটি চূড়ান্ত আইনি দোষী সাব্যস্ত হওয়া বোঝায় না।',
+        q_en: 'What does it mean if an entity has a report?',
+        a_en: 'A published report represents a community-submitted allegation that passed moderation review—not a legal conviction or automatic proof of guilt.',
+    },
+    {
+        q_bn: 'ভুল রিপোর্ট হলে বা আমার বিরুদ্ধে রিপোর্ট থাকলে কী করব?',
+        a_bn: 'যেকোনো রিপোর্ট পেজে গিয়ে "সংশোধন / আপিল / ডিসপিউট" ফর্মের মাধ্যমে প্রমাণসহ আপনার বক্তব্য জমা দিতে পারবেন।',
+        q_en: 'How can a reported party respond or dispute an inaccurate report?',
+        a_en: 'Any report page provides a Dispute, Official Response, and Correction mechanism where you can submit counter-evidence for independent moderator review.',
+    },
+    {
+        q_bn: 'আমি কি নাম প্রকাশ না করেও রিপোর্ট করতে পারি?',
+        a_bn: 'হ্যাঁ, রিপোর্ট করার সময় আপনার পরিচয় প্রকাশ্যে গোপন রাখার অপশন রয়েছে।',
+        q_en: 'Can I submit a report anonymously?',
+        a_en: 'Yes. Your personal identity is kept private and never published publicly without your explicit consent.',
+    },
+];
+
+export default function HomePage() {
+    const { lang, t } = useLang();
+    const navigate = useNavigate();
+    const [query, setQuery] = useState('');
+    const [data, setData] = useState(null);
+    const [openFaq, setOpenFaq] = useState(0);
+
+    useEffect(() => {
+        api.get('/home').then((res) => setData(res.data)).catch(() => {});
+    }, []);
+
+    const handleSearch = (e) => {
+        e.preventDefault();
+        navigate(`/search?q=${encodeURIComponent(query.trim())}`);
+    };
+
+    const quickFilter = (type) => {
+        navigate(`/search?scam_type=${encodeURIComponent(type)}`);
+    };
+
+    return (
+        <div>
+            {/* Hero Section */}
+            <section className="relative overflow-hidden bg-gradient-to-br from-[#072538] via-[#0b3b52] to-[#0f5c6e] text-white">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 relative z-10">
+                    <div className="max-w-3xl">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-medium mb-5">
+                            <ShieldCheck className="w-4 h-4" />
+                            <span>{lang === 'bn' ? 'বাংলাদেশের কমিউনিটি প্রতারণা প্রতিরোধ প্ল্যাটফর্ম' : 'Bangladesh Community Trust & Safety Portal'}</span>
+                        </div>
+
+                        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-tight mb-4">
+                            {t('hero_title')}
+                        </h1>
+                        <p className="text-slate-200 text-base sm:text-lg mb-8 leading-relaxed">
+                            {t('hero_subtitle')}
+                        </p>
+
+                        {/* Global Search Bar */}
+                        <form onSubmit={handleSearch} className="bg-white rounded-2xl p-2 shadow-xl flex flex-col sm:flex-row gap-2">
+                            <div className="flex-1 flex items-center gap-3 px-3">
+                                <Search className="w-5 h-5 text-slate-400 shrink-0" />
+                                <input
+                                    type="text"
+                                    value={query}
+                                    onChange={(e) => setQuery(e.target.value)}
+                                    placeholder={t('search_placeholder')}
+                                    className="w-full py-2.5 text-slate-900 placeholder-slate-400 text-sm focus:outline-none"
+                                />
+                            </div>
+                            <button
+                                type="submit"
+                                className="px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm inline-flex items-center justify-center gap-2 transition cursor-pointer"
+                            >
+                                {t('search_btn')}
+                                <ArrowRight className="w-4 h-4" />
+                            </button>
+                        </form>
+
+                        {/* Quick Filters + CTAs */}
+                        <div className="mt-5 flex flex-wrap items-center gap-2 text-xs">
+                            <span className="text-slate-300 mr-1">{t('quick_search')}</span>
+                            {[
+                                { key: 'facebook_page', label: lang === 'bn' ? 'ফেসবুক পেজ' : 'Facebook Page' },
+                                { key: 'website', label: lang === 'bn' ? 'ওয়েবসাইট' : 'Website' },
+                                { key: 'online_shop', label: lang === 'bn' ? 'অনলাইন শপ' : 'Online Shop' },
+                                { key: 'mobile_financial_account', label: lang === 'bn' ? 'ফোন / bKash / Nagad' : 'Phone / MFS' },
+                            ].map((item) => (
+                                <button
+                                    key={item.key}
+                                    type="button"
+                                    onClick={() => quickFilter(item.key)}
+                                    className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white transition cursor-pointer"
+                                >
+                                    {item.label}
+                                </button>
+                            ))}
+                        </div>
+
+                        <div className="mt-7 flex flex-wrap gap-3">
+                            <Link
+                                to="/report"
+                                className="px-5 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold text-sm inline-flex items-center gap-2 shadow-md"
+                            >
+                                <FilePlus2 className="w-4 h-4" />
+                                {t('cta_report')}
+                            </Link>
+                            <Link
+                                to="/search"
+                                className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm inline-flex items-center gap-2"
+                            >
+                                {t('cta_explore')}
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* 4-Step How It Works Strip */}
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-20">
+                <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {[
+                        { icon: Search, title: t('step1_t'), desc: t('step1_d') },
+                        { icon: FilePlus2, title: t('step2_t'), desc: t('step2_d') },
+                        { icon: ShieldCheck, title: t('step3_t'), desc: t('step3_d') },
+                        { icon: Users, title: t('step4_t'), desc: t('step4_d') },
+                    ].map((step, i) => (
+                        <div key={i} className="flex items-start gap-3.5">
+                            <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+                                <step.icon className="w-5 h-5" />
+                            </div>
+                            <div>
+                                <h3 className="text-sm font-bold text-slate-900">{step.title}</h3>
+                                <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">{step.desc}</p>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </section>
+
+            {/* Popular Scam Categories */}
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
+                <div className="flex items-center justify-between mb-5">
+                    <h2 className="text-xl font-bold text-slate-900 border-l-4 border-teal-600 pl-3">
+                        {t('popular_categories')}
+                    </h2>
+                    <Link to="/categories" className="text-xs font-semibold text-teal-700 hover:underline inline-flex items-center gap-1">
+                        {t('view_all_categories')} <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+                    {(data?.popular_categories || []).map((cat) => {
+                        const Icon = ICON_MAP[cat.icon] || MoreHorizontal;
+                        return (
+                            <Link
+                                key={cat.id}
+                                to={`/categories/${cat.slug}`}
+                                className="bg-white rounded-xl border border-slate-200 p-4 text-center hover:border-teal-400 hover:shadow-sm transition flex flex-col items-center justify-center gap-2"
+                            >
+                                <div className="w-10 h-10 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center">
+                                    <Icon className="w-5 h-5" />
+                                </div>
+                                <span className="text-xs font-semibold text-slate-800 line-clamp-2">
+                                    {lang === 'bn' ? cat.name_bn : cat.name_en}
+                                </span>
+                            </Link>
+                        );
+                    })}
+                </div>
+            </section>
+
+            {/* Recent Reports + Victim CTA Card */}
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="lg:col-span-2">
+                    <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-xl font-bold text-slate-900 border-l-4 border-teal-600 pl-3">
+                            {t('recent_reports')}
+                        </h2>
+                        <Link to="/search" className="text-xs font-semibold text-teal-700 hover:underline inline-flex items-center gap-1">
+                            {t('view_all_reports')} <ArrowRight className="w-3.5 h-3.5" />
+                        </Link>
+                    </div>
+                    <div className="space-y-3">
+                        {(data?.recent_reports || []).map((r) => (
+                            <Link
+                                key={r.id}
+                                to={`/reports/${r.slug}`}
+                                className="block bg-white rounded-xl border border-slate-200 p-4 hover:border-teal-400 hover:shadow-sm transition"
+                            >
+                                <div className="flex flex-wrap items-start justify-between gap-2">
+                                    <div>
+                                        <h3 className="text-sm font-bold text-slate-900 hover:text-teal-700">{r.title}</h3>
+                                        <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-slate-500">
+                                            <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
+                                                {lang === 'bn' ? r.category?.name_bn : r.category?.name_en}
+                                            </span>
+                                            {r.district && (
+                                                <span className="inline-flex items-center gap-1">
+                                                    <MapPin className="w-3.5 h-3.5" /> {r.district}
+                                                </span>
+                                            )}
+                                            <span className="inline-flex items-center gap-1">
+                                                <Calendar className="w-3.5 h-3.5" /> {new Date(r.published_at).toLocaleDateString()}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <StatusBadge status={r.status} />
+                                </div>
+                            </Link>
+                        ))}
+                    </div>
+                </div>
+
+                {/* Victim CTA */}
+                <div className="bg-gradient-to-br from-[#093549] to-[#0f5c6e] text-white rounded-2xl p-6 flex flex-col justify-between shadow-md">
+                    <div>
+                        <div className="w-12 h-12 rounded-xl bg-rose-500/20 border border-rose-400/30 flex items-center justify-center text-rose-300 mb-4">
+                            <AlertTriangle className="w-6 h-6" />
+                        </div>
+                        <h3 className="text-xl font-bold leading-snug mb-2">{t('victim_cta_title')}</h3>
+                        <p className="text-sm text-slate-200 leading-relaxed mb-6">{t('victim_cta_desc')}</p>
+                    </div>
+                    <Link
+                        to="/report"
+                        className="w-full py-3 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm text-center inline-flex items-center justify-center gap-2 transition"
+                    >
+                        {t('report_now')}
+                        <ArrowRight className="w-4 h-4" />
+                    </Link>
+                </div>
+            </section>
+
+            {/* Real Community Statistics Bar */}
+            {data?.stats && (
+                <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
+                    <div className="bg-gradient-to-r from-teal-50 to-cyan-50 border border-teal-200/70 rounded-2xl p-6 grid grid-cols-2 lg:grid-cols-5 gap-6 items-center">
+                        <div className="col-span-2 lg:col-span-1">
+                            <h3 className="text-base font-bold text-slate-900">{t('community_impact')}</h3>
+                            <p className="text-xs text-slate-600 mt-0.5">
+                                {lang === 'bn' ? 'লাইভ প্ল্যাটফর্ম ডেটা' : 'Live verified database metrics'}
+                            </p>
+                        </div>
+                        {[
+                            { icon: FileText, val: data.stats.total_public_reports, label: t('stat_reports') },
+                            { icon: CheckCircle2, val: data.stats.reviewed_reports, label: t('stat_reviewed') },
+                            { icon: ShieldCheck, val: data.stats.total_entities, label: t('stat_entities') },
+                            { icon: Users, val: data.stats.registered_users, label: t('stat_users') },
+                        ].map((s, idx) => (
+                            <div key={idx} className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-xl bg-white text-teal-700 flex items-center justify-center shadow-xs">
+                                    <s.icon className="w-5 h-5" />
+                                </div>
+                                <div>
+                                    <div className="text-xl font-bold text-slate-900">{s.val}</div>
+                                    <div className="text-xs text-slate-600">{s.label}</div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            )}
+
+            {/* Latest Alerts & FAQ */}
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div className="lg:col-span-2">
+                    <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-xl font-bold text-slate-900 border-l-4 border-teal-600 pl-3">
+                            {t('alerts_awareness')}
+                        </h2>
+                        <Link to="/blog" className="text-xs font-semibold text-teal-700 hover:underline inline-flex items-center gap-1">
+                            {t('view_all_articles')} <ArrowRight className="w-3.5 h-3.5" />
+                        </Link>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        {(data?.latest_articles || []).map((art) => (
+                            <Link
+                                key={art.id}
+                                to={`/blog/${art.slug}`}
+                                className="bg-white rounded-xl border border-slate-200 p-4 hover:border-teal-400 hover:shadow-sm transition flex flex-col justify-between"
+                            >
+                                <div>
+                                    <span className="inline-block px-2 py-0.5 rounded bg-teal-50 text-teal-700 text-[11px] font-semibold uppercase mb-2">
+                                        {art.content_type}
+                                    </span>
+                                    <h3 className="text-sm font-bold text-slate-900 line-clamp-2 mb-2">
+                                        {lang === 'bn' ? art.title_bn : art.title_en}
+                                    </h3>
+                                    <p className="text-xs text-slate-600 line-clamp-3">
+                                        {lang === 'bn' ? art.excerpt_bn : art.excerpt_en}
+                                    </p>
+                                </div>
+                                <div className="mt-3 text-[11px] text-slate-400">
+                                    {new Date(art.published_at).toLocaleDateString()}
+                                </div>
+                            </Link>
+                        ))}
+                    </div>
+                </div>
+
+                {/* FAQ */}
+                <div>
+                    <h2 className="text-xl font-bold text-slate-900 mb-4">{t('faq_title')}</h2>
+                    <div className="space-y-2.5">
+                        {FAQS.map((item, idx) => (
+                            <div key={idx} className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                                <button
+                                    type="button"
+                                    onClick={() => setOpenFaq(openFaq === idx ? -1 : idx)}
+                                    className="w-full px-4 py-3 text-left flex items-center justify-between text-xs font-semibold text-slate-900 cursor-pointer"
+                                >
+                                    <span>{lang === 'bn' ? item.q_bn : item.q_en}</span>
+                                    <ChevronDown className={`w-4 h-4 text-slate-400 transition ${openFaq === idx ? 'rotate-180' : ''}`} />
+                                </button>
+                                {openFaq === idx && (
+                                    <div className="px-4 pb-3 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-2">
+                                        {lang === 'bn' ? item.a_bn : item.a_en}
+                                    </div>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* Bottom CTA Banner */}
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14">
+                <div className="bg-gradient-to-r from-teal-50 to-sky-50 border border-teal-200 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 rounded-2xl bg-teal-600 text-white flex items-center justify-center shrink-0">
+                            <ShieldCheck className="w-6 h-6" />
+                        </div>
+                        <h3 className="text-lg font-bold text-slate-900">{t('bottom_cta_title')}</h3>
+                    </div>
+                    <Link
+                        to="/report"
+                        className="px-6 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm inline-flex items-center gap-2 shrink-0"
+                    >
+                        {t('report_now')} <ArrowRight className="w-4 h-4" />
+                    </Link>
+                </div>
+            </section>
+        </div>
+    );
+}
