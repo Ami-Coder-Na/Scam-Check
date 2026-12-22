@@ -4,6 +4,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { LanguageProvider } from './context/LanguageContext';
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
+import NoticeTicker from './components/NoticeTicker';
 import Footer from './components/Footer';
 import ScrollToTopButton from './components/ScrollToTopButton';
 import HomePage from './pages/HomePage';
@@ -26,6 +27,7 @@ function App() {
                 <BrowserRouter>
                     <div className="min-h-screen flex flex-col bg-slate-50">
                         <Navbar />
+                        <NoticeTicker />
                         <main className="flex-1">
                             <Routes>
                                 <Route path="/" element={<HomePage />} />
