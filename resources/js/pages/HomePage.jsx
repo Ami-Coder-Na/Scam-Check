@@ -385,11 +385,17 @@ export default function HomePage() {
                                     </div>
                                     <ChevronDown className={`w-4 h-4 text-teal-600 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
                                 </button>
-                                {isOpen && (
-                                    <div className="px-5 pb-4 pl-15 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-3 animate-fade-in-up">
-                                        {lang === 'bn' ? item.a_bn : item.a_en}
+                                <div
+                                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                                        isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                                    }`}
+                                >
+                                    <div className="overflow-hidden">
+                                        <div className="px-5 pb-4 pl-15 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                                            {lang === 'bn' ? item.a_bn : item.a_en}
+                                        </div>
                                     </div>
-                                )}
+                                </div>
                             </div>
                         );
                     })}
