@@ -35,7 +35,12 @@ export default function Navbar() {
 
                 <nav className="hidden lg:flex items-center gap-6">
                     <NavLink to="/" end className={navLinkClass}>{t('nav_home')}</NavLink>
-                    <NavLink to="/search" className={navLinkClass}>{t('nav_reports')}</NavLink>
+                    <NavLink
+                        to="/search"
+                        className="px-3.5 py-1.5 rounded-lg bg-teal-50 border border-teal-200 text-teal-800 text-sm font-semibold hover:bg-teal-100 transition-colors"
+                    >
+                        {t('nav_reports')}
+                    </NavLink>
                     <NavLink to="/categories" className={navLinkClass}>{t('nav_categories')}</NavLink>
                     <NavLink to="/blog" className={navLinkClass}>{t('nav_blog')}</NavLink>
                     <NavLink to="/blog?type=alert" className={navLinkClass}>{t('nav_news')}</NavLink>
