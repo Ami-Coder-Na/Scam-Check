@@ -257,11 +257,6 @@ export default function HomePage() {
                                             alt={r.entity_name}
                                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                         />
-                                        <div className="absolute top-3 left-3">
-                                            <span className="px-2.5 py-1 rounded-lg bg-white/95 backdrop-blur-xs text-teal-800 text-[11px] font-bold shadow-xs">
-                                                {lang === 'bn' ? r.category?.name_bn : r.category?.name_en}
-                                            </span>
-                                        </div>
                                         {r.has_evidence && (
                                             <span className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md bg-emerald-600/95 text-white text-[10px] font-bold shadow-xs">
                                                 {lang === 'bn' ? 'প্রমাণ সংযুক্ত' : 'Proof'}
@@ -272,9 +267,11 @@ export default function HomePage() {
                                     {/* Card Info */}
                                     <div className="p-4 space-y-2.5">
                                         <div className="flex items-center justify-between gap-2">
-                                            <StatusBadge status={r.status} />
+                                            <span className="px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-semibold truncate">
+                                                {lang === 'bn' ? r.category?.name_bn : r.category?.name_en}
+                                            </span>
                                             {r.district && (
-                                                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600">
+                                                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 shrink-0">
                                                     <MapPin className="w-3.5 h-3.5 text-teal-600" /> {r.district}
                                                 </span>
                                             )}
