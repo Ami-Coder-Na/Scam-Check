@@ -223,61 +223,63 @@ export default function HomePage() {
                             {t('view_all_reports')} <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
                         </Link>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                         {(data?.recent_reports || []).map((r) => (
                             <Link
                                 key={r.id}
                                 to={`/reports/${r.slug}`}
-                                className="bg-white rounded-2xl border border-slate-200 p-4 hover:border-teal-400 hover-lift transition flex flex-col justify-between gap-3"
+                                className="bg-white rounded-2xl border border-slate-200 overflow-hidden hover:border-teal-400 hover-lift transition flex flex-col justify-between group"
                             >
-                                <div className="flex items-start gap-3.5">
-                                    <div className="w-20 h-20 rounded-xl overflow-hidden bg-teal-50 shrink-0 border border-slate-200 relative">
+                                <div>
+                                    {/* Large Top Thumbnail */}
+                                    <div className="h-44 w-full bg-teal-50 relative overflow-hidden border-b border-slate-100">
                                         <img
                                             src={r.thumbnail_url || `/images/categories/${r.category?.slug || 'online-shopping-scam'}.jpg`}
                                             alt={r.entity_name}
-                                            className="w-full h-full object-cover"
+                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                         />
+                                        <div className="absolute top-3 left-3">
+                                            <span className="px-2.5 py-1 rounded-lg bg-white/95 backdrop-blur-xs text-teal-800 text-[11px] font-bold shadow-xs">
+                                                {lang === 'bn' ? r.category?.name_bn : r.category?.name_en}
+                                            </span>
+                                        </div>
                                         {r.has_evidence && (
-                                            <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-emerald-600/90 text-white text-[9px] font-bold">
-                                                {lang === 'bn' ? 'প্রমাণ' : 'Proof'}
+                                            <span className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md bg-emerald-600/95 text-white text-[10px] font-bold shadow-xs">
+                                                {lang === 'bn' ? 'প্রমাণ সংযুক্ত' : 'Proof'}
                                             </span>
                                         )}
                                     </div>
-                                    <div className="flex-1 min-w-0">
-                                        <div className="flex items-center justify-between gap-2 mb-1">
-                                            <span className="px-2 py-0.5 rounded bg-teal-50 text-teal-800 text-[10px] font-bold truncate">
-                                                {lang === 'bn' ? r.category?.name_bn : r.category?.name_en}
-                                            </span>
+
+                                    {/* Card Info */}
+                                    <div className="p-4 space-y-2.5">
+                                        <div className="flex items-center justify-between gap-2">
                                             <StatusBadge status={r.status} />
+                                            {r.district && (
+                                                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600">
+                                                    <MapPin className="w-3.5 h-3.5 text-teal-600" /> {r.district}
+                                                </span>
+                                            )}
                                         </div>
-                                        <h3 className="text-sm font-bold text-slate-900 hover:text-teal-700 line-clamp-2 leading-snug">
+                                        <h3 className="text-sm font-bold text-slate-900 group-hover:text-teal-700 line-clamp-2 leading-snug">
                                             {r.title}
                                         </h3>
+                                        {r.description && (
+                                            <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                                                {r.description}
+                                            </p>
+                                        )}
                                     </div>
                                 </div>
 
-                                {r.description && (
-                                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                                        {r.description}
-                                    </p>
-                                )}
-
-                                <div className="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
-                                    <div className="flex flex-wrap items-center gap-2.5">
-                                        {r.district && (
-                                            <span className="inline-flex items-center gap-1">
-                                                <MapPin className="w-3.5 h-3.5 text-teal-600" /> {r.district}
-                                            </span>
-                                        )}
-                                        <span className="inline-flex items-center gap-1">
-                                            <Calendar className="w-3.5 h-3.5" />
-                                            {new Date(r.published_at).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US', {
-                                                dateStyle: 'medium',
-                                                timeStyle: 'short',
-                                            })}
-                                        </span>
-                                    </div>
-                                    <div className="flex items-center gap-3 font-medium">
+                                <div className="px-4 py-3 border-t border-slate-100 bg-slate-50/60 flex items-center justify-between gap-2 text-[11px] text-slate-600">
+                                    <span className="inline-flex items-center gap-1 truncate">
+                                        <Calendar className="w-3.5 h-3.5 shrink-0" />
+                                        {new Date(r.published_at).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US', {
+                                            dateStyle: 'medium',
+                                            timeStyle: 'short',
+                                        })}
+                                    </span>
+                                    <div className="flex items-center gap-2.5 font-semibold shrink-0">
                                         <span className="inline-flex items-center gap-1">
                                             <Eye className="w-3.5 h-3.5 text-slate-500" /> {r.views_count ?? 0}
                                         </span>
