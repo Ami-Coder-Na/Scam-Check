@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Search, Filter, MapPin, Calendar, FileCheck2, MessageSquare, ThumbsUp, AlertCircle, Building2 } from 'lucide-react';
+import { Search, Filter, MapPin, Calendar, MessageSquare, Eye, AlertCircle, Building2, RotateCcw } from 'lucide-react';
 import api from '../lib/api';
 import { useLang } from '../context/LanguageContext';
 import StatusBadge from '../components/StatusBadge';
@@ -119,6 +119,19 @@ export default function SearchPage() {
                         <option value="most_discussed">{lang === 'bn' ? 'সবচেয়ে আলোচিত' : 'Most Discussed'}</option>
                     </select>
                 </div>
+
+                {(q || category || status || district || scamType) && (
+                    <div className="flex justify-end">
+                        <button
+                            type="button"
+                            onClick={() => { setQ(''); setCategory(''); setStatus(''); setDistrict(''); setScamType(''); setSort('newest'); setPage(1); setSearchParams({}); }}
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700 hover:underline cursor-pointer"
+                        >
+                            <RotateCcw className="w-3.5 h-3.5" />
+                            {lang === 'bn' ? 'ফিল্টার রিসেট করুন' : 'Reset Filters'}
+                        </button>
+                    </div>
+                )}
             </form>
 
             {/* Disclaimer Banner */}
@@ -154,45 +167,74 @@ export default function SearchPage() {
                 </div>
             )}
 
-            {/* Results List */}
+            {/* Results Grid */}
             {loading ? (
                 <div className="py-12 text-center text-sm text-slate-500">
                     {lang === 'bn' ? 'লোড হচ্ছে...' : 'Loading reports...'}
                 </div>
             ) : results?.data?.length ? (
-                <div className="space-y-3">
-                    {results.data.map((r) => (
-                        <Link
-                            key={r.id}
-                            to={`/reports/${r.slug}`}
-                            className="block bg-white rounded-xl border border-slate-200 p-5 hover:border-teal-400 hover:shadow-sm transition"
-                        >
-                            <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
+                <div className="space-y-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                        {results.data.map((r) => (
+                            <Link
+                                key={r.id}
+                                to={`/reports/${r.slug}`}
+                                className="bg-white rounded-2xl border border-slate-200 overflow-hidden hover:border-teal-400 hover-lift transition flex flex-col justify-between group"
+                            >
                                 <div>
-                                    <div className="text-[11px] font-mono text-slate-400 mb-0.5">{r.tracking_id}</div>
-                                    <h3 className="text-base font-bold text-slate-900 hover:text-teal-700">{r.title}</h3>
+                                    <div className="h-44 w-full bg-teal-50 relative overflow-hidden border-b border-slate-100">
+                                        <img
+                                            src={r.thumbnail_url || `/images/categories/${r.category?.slug || 'online-shopping-scam'}.jpg`}
+                                            alt={r.entity_name}
+                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                        />
+                                        {r.has_evidence && (
+                                            <span className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md bg-emerald-600/95 text-white text-[10px] font-bold shadow-xs">
+                                                {lang === 'bn' ? 'প্রমাণ সংযুক্ত' : 'Proof'}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <div className="p-4 space-y-2.5">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-semibold truncate">
+                                                {lang === 'bn' ? r.category?.name_bn : r.category?.name_en}
+                                            </span>
+                                            {r.district && (
+                                                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 shrink-0">
+                                                    <MapPin className="w-3.5 h-3.5 text-teal-600" /> {r.district}
+                                                </span>
+                                            )}
+                                        </div>
+                                        <h3 className="text-sm font-bold text-slate-900 group-hover:text-teal-700 line-clamp-2 leading-snug">
+                                            {r.title}
+                                        </h3>
+                                        {r.description && (
+                                            <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                                                {r.description}
+                                            </p>
+                                        )}
+                                    </div>
                                 </div>
-                                <StatusBadge status={r.status} />
-                            </div>
-                            <p className="text-xs text-slate-600 mb-3 leading-relaxed">{r.description}</p>
-                            <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
-                                <span className="font-semibold text-slate-800">{r.entity_name}</span>
-                                {r.masked_phone && <span className="font-mono bg-slate-100 px-2 py-0.5 rounded">{r.masked_phone}</span>}
-                                <span className="px-2 py-0.5 rounded bg-teal-50 text-teal-700 font-medium">
-                                    {lang === 'bn' ? r.category?.name_bn : r.category?.name_en}
-                                </span>
-                                {r.district && <span className="inline-flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> {r.district}</span>}
-                                <span className="inline-flex items-center gap-1"><Calendar className="w-3.5 h-3.5" /> {new Date(r.published_at).toLocaleDateString()}</span>
-                                {r.has_evidence && (
-                                    <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
-                                        <FileCheck2 className="w-3.5 h-3.5" /> {lang === 'bn' ? 'প্রমাণ সংযুক্ত' : 'Evidence Available'}
+                                <div className="px-4 py-3 border-t border-slate-100 bg-slate-50/60 flex items-center justify-between gap-2 text-[11px] text-slate-600">
+                                    <span className="inline-flex items-center gap-1 truncate">
+                                        <Calendar className="w-3.5 h-3.5 shrink-0" />
+                                        {new Date(r.published_at).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US', {
+                                            dateStyle: 'medium',
+                                            timeStyle: 'short',
+                                        })}
                                     </span>
-                                )}
-                                <span className="inline-flex items-center gap-1 ml-auto"><ThumbsUp className="w-3.5 h-3.5" /> {r.helpful_count}</span>
-                                <span className="inline-flex items-center gap-1"><MessageSquare className="w-3.5 h-3.5" /> {r.comments_count}</span>
-                            </div>
-                        </Link>
-                    ))}
+                                    <div className="flex items-center gap-2.5 font-semibold shrink-0">
+                                        <span className="inline-flex items-center gap-1">
+                                            <Eye className="w-3.5 h-3.5 text-slate-500" /> {r.views_count ?? 0}
+                                        </span>
+                                        <span className="inline-flex items-center gap-1">
+                                            <MessageSquare className="w-3.5 h-3.5 text-slate-500" /> {r.comments_count ?? 0}
+                                        </span>
+                                    </div>
+                                </div>
+                            </Link>
+                        ))}
+                    </div>
 
                     {/* Pagination */}
                     {results.last_page > 1 && (

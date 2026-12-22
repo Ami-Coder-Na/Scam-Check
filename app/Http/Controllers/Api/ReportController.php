@@ -31,7 +31,11 @@ class ReportController extends Controller
         $sort = $request->query('sort', 'newest');
 
         $query = Report::published()
-            ->with(['category:id,name_en,name_bn,slug', 'entity:id,entity_uid,name,public_status,submitted_reports_count'])
+            ->with([
+                'category:id,name_en,name_bn,slug',
+                'entity:id,entity_uid,name,public_status,submitted_reports_count',
+                'publicEvidenceFiles' => fn ($q) => $q->where('mime_type', 'like', 'image/%')->limit(1),
+            ])
             ->withCount(['publicEvidenceFiles']);
 
         if ($q !== '') {
@@ -470,6 +474,7 @@ class ReportController extends Controller
 
     private function formatPublicSummary(Report $r): array
     {
+        $thumb = $r->relationLoaded('publicEvidenceFiles') ? $r->publicEvidenceFiles->first() : null;
         return [
             'id' => $r->id,
             'tracking_id' => $r->tracking_id,
@@ -481,12 +486,14 @@ class ReportController extends Controller
             'masked_phone' => IdentifierNormalizer::maskPhone($r->phone_number),
             'district' => $r->district,
             'status' => $r->status,
-            'description' => Str::limit($r->description, 160),
+            'description' => Str::limit($r->description, 120),
             'published_at' => $r->published_at,
             'category' => $r->category,
             'helpful_count' => $r->helpful_count,
+            'views_count' => $r->views_count,
             'comments_count' => $r->comments_count,
             'has_evidence' => ($r->public_evidence_files_count ?? 0) > 0,
+            'thumbnail_url' => $thumb ? '/api/v1/evidence/'.$thumb->id : null,
         ];
     }
 }
