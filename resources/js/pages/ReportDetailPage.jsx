@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
     AlertTriangle, Bookmark, Calendar, ExternalLink, FileCheck2, Flag,
-    MapPin, MessageSquare, Share2, ShieldAlert, ThumbsUp, Scale
+    MapPin, MessageSquare, Share2, ShieldAlert, ThumbsUp, Scale, ChevronLeft, ChevronRight
 } from 'lucide-react';
 import api from '../lib/api';
 import { useLang } from '../context/LanguageContext';
@@ -21,6 +21,7 @@ export default function ReportDetailPage() {
     const [feedbackMsg, setFeedbackMsg] = useState('');
     const [modal, setModal] = useState(null); // 'dispute' | 'response' | 'abuse' | null
     const [formState, setFormState] = useState({});
+    const [activeImg, setActiveImg] = useState(0);
 
     const load = async () => {
         setLoading(true);
@@ -119,33 +120,72 @@ export default function ReportDetailPage() {
                 <div className="lg:col-span-2 space-y-6">
             {/* Main Card */}
             <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
-                {/* Top Evidence / Category Image Banner */}
+                {/* Top Evidence / Category Image Slider */}
                 {(() => {
                     const imageEvidences = (report.evidence_files || []).filter((ev) => ev.mime_type?.startsWith('image/'));
-                    const heroSrc = imageEvidences.length > 0
-                        ? `/api/v1/evidence/${imageEvidences[0].id}`
-                        : `/images/categories/${report.category?.slug || 'online-shopping-scam'}.jpg`;
+                    const slides = imageEvidences.length > 0
+                        ? imageEvidences.map((ev) => ({ src: `/api/v1/evidence/${ev.id}`, alt: ev.original_name, isProof: true }))
+                        : [{ src: `/images/categories/${report.category?.slug || 'online-shopping-scam'}.jpg`, alt: report.entity_name, isProof: false }];
+
+                    const currentIdx = activeImg % slides.length;
+                    const current = slides[currentIdx];
 
                     return (
                         <div className="bg-slate-100 border-b border-slate-200">
-                            <div className="h-56 sm:h-72 w-full overflow-hidden relative">
+                            <div className="h-56 sm:h-80 w-full overflow-hidden relative group">
                                 <img
-                                    src={heroSrc}
-                                    alt={report.entity_name}
-                                    className="w-full h-full object-cover"
+                                    src={current.src}
+                                    alt={current.alt}
+                                    className="w-full h-full object-cover transition-all duration-300"
                                 />
-                                {imageEvidences.length > 0 && (
+                                {current.isProof && (
                                     <span className="absolute bottom-3 right-3 px-3 py-1 rounded-lg bg-emerald-600/95 text-white text-xs font-bold shadow-sm">
                                         {lang === 'bn' ? 'প্রমাণ সংযুক্ত' : 'Verified Evidence'}
                                     </span>
                                 )}
+                                {slides.length > 1 && (
+                                    <>
+                                        <button
+                                            type="button"
+                                            onClick={() => setActiveImg((i) => (i - 1 + slides.length) % slides.length)}
+                                            className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-slate-900/60 hover:bg-slate-900/80 text-white flex items-center justify-center cursor-pointer"
+                                            aria-label="Previous image"
+                                        >
+                                            <ChevronLeft className="w-5 h-5" />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setActiveImg((i) => (i + 1) % slides.length)}
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-slate-900/60 hover:bg-slate-900/80 text-white flex items-center justify-center cursor-pointer"
+                                            aria-label="Next image"
+                                        >
+                                            <ChevronRight className="w-5 h-5" />
+                                        </button>
+                                        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
+                                            {slides.map((_, idx) => (
+                                                <button
+                                                    key={idx}
+                                                    type="button"
+                                                    onClick={() => setActiveImg(idx)}
+                                                    className={`w-2 h-2 rounded-full transition-all cursor-pointer ${idx === currentIdx ? 'bg-white w-5' : 'bg-white/60'}`}
+                                                    aria-label={`Slide ${idx + 1}`}
+                                                />
+                                            ))}
+                                        </div>
+                                    </>
+                                )}
                             </div>
-                            {imageEvidences.length > 1 && (
+                            {slides.length > 1 && (
                                 <div className="p-3 flex gap-2 overflow-x-auto bg-slate-50">
-                                    {imageEvidences.map((ev) => (
-                                        <a key={ev.id} href={`/api/v1/evidence/${ev.id}`} target="_blank" rel="noreferrer" className="w-16 h-16 rounded-lg overflow-hidden border border-slate-200 shrink-0 hover:border-teal-500">
-                                            <img src={`/api/v1/evidence/${ev.id}`} alt={ev.original_name} className="w-full h-full object-cover" />
-                                        </a>
+                                    {slides.map((s, idx) => (
+                                        <button
+                                            key={idx}
+                                            type="button"
+                                            onClick={() => setActiveImg(idx)}
+                                            className={`w-16 h-16 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer ${idx === currentIdx ? 'border-teal-600' : 'border-slate-200'}`}
+                                        >
+                                            <img src={s.src} alt={s.alt} className="w-full h-full object-cover" />
+                                        </button>
                                     ))}
                                 </div>
                             )}
