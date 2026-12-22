@@ -106,7 +106,7 @@ export default function SubmitReportPage() {
         );
     }
 
-    const inputCls = 'w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-teal-500 focus:outline-none text-xs';
+    const inputCls = 'w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-600 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 focus:outline-none text-sm font-medium';
 
     return (
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
@@ -254,21 +254,21 @@ export default function SubmitReportPage() {
                 </div>
 
                 {/* 5. Consent & Submit */}
-                <div className="space-y-3 pt-2 border-t border-slate-100 text-xs">
-                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-amber-900 flex gap-2">
-                        <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
+                <div className="space-y-3 pt-2 border-t border-slate-100 text-sm">
+                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-amber-950 flex gap-2.5 text-xs font-medium">
+                        <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
                         <span>
                             {lang === 'bn'
                                 ? 'সতর্কতা: NID, পাসওয়ার্ড বা OTP আপলোড করবেন না। আপনার দেওয়া তথ্য যাচাইয়ের পর প্রকাশিত হবে।'
                                 : 'Privacy notice: Do not upload NID, passwords, or OTPs. Reports are reviewed before publication.'}
                         </span>
                     </div>
-                    <label className="flex items-center gap-2 cursor-pointer text-slate-700">
-                        <input type="checkbox" checked={form.is_anonymous} onChange={(e) => setForm({ ...form, is_anonymous: e.target.checked })} />
+                    <label className="flex items-center gap-2.5 cursor-pointer text-slate-800 font-medium">
+                        <input type="checkbox" checked={form.is_anonymous} onChange={(e) => setForm({ ...form, is_anonymous: e.target.checked })} className="w-4 h-4 accent-teal-600" />
                         <span>{lang === 'bn' ? 'আমার ব্যক্তিগত পরিচয় প্রকাশ্যে গোপন রাখুন' : 'Keep my personal identity anonymous publicly'}</span>
                     </label>
-                    <label className="flex items-start gap-2 cursor-pointer text-slate-700">
-                        <input type="checkbox" required checked={form.consent_given} onChange={(e) => setForm({ ...form, consent_given: e.target.checked })} className="mt-0.5" />
+                    <label className="flex items-start gap-2.5 cursor-pointer text-slate-800 font-medium">
+                        <input type="checkbox" required checked={form.consent_given} onChange={(e) => setForm({ ...form, consent_given: e.target.checked })} className="w-4 h-4 mt-0.5 accent-teal-600" />
                         <span>
                             {lang === 'bn'
                                 ? 'আমি নিশ্চিত করছি যে প্রদত্ত তথ্য আমার জানামতে সত্য এবং মডারেশনের জন্য সম্মতি দিচ্ছি।'
