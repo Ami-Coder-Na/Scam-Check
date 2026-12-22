@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
     Search, FilePlus2, ShieldCheck, Users, ArrowRight, ShoppingCart, Globe,
     Smartphone, Briefcase, TrendingUp, IdCard, MoreHorizontal, AlertTriangle,
-    ChevronDown, Calendar, MapPin, CheckCircle2, FileText
+    ChevronDown, Calendar, MapPin, CheckCircle2, FileText, Sparkles, ShieldAlert
 } from 'lucide-react';
 import api from '../lib/api';
 import { useLang } from '../context/LanguageContext';
@@ -67,53 +67,54 @@ export default function HomePage() {
     };
 
     return (
-        <div>
+        <div className="overflow-x-hidden">
             {/* Hero Section */}
             <section className="relative overflow-hidden bg-[#072538] text-white">
                 <img
                     src="/images/hero-banner.jpg"
                     alt="ScamCheck BD Hero Banner"
-                    className="absolute inset-0 w-full h-full object-cover object-right"
+                    className="absolute inset-0 w-full h-full object-cover object-right scale-105 transition-transform duration-1000"
                 />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#072538]/95 via-[#0b3b52]/80 to-[#072538]/25" />
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 relative z-10">
-                    <div className="max-w-3xl">
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-medium mb-5">
+                <div className="absolute inset-0 bg-gradient-to-r from-[#061e2e]/95 via-[#0a364d]/85 to-[#072538]/30" />
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 relative z-10">
+                    <div className="max-w-3xl animate-fade-in-up">
+                        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-500/20 border border-teal-400/35 text-teal-200 text-xs font-semibold mb-5 backdrop-blur-xs">
+                            <span className="w-2 h-2 rounded-full bg-teal-400 animate-pulse" />
                             <ShieldCheck className="w-4 h-4" />
                             <span>{lang === 'bn' ? 'বাংলাদেশের কমিউনিটি প্রতারণা প্রতিরোধ প্ল্যাটফর্ম' : 'Bangladesh Community Trust & Safety Portal'}</span>
                         </div>
 
-                        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-tight mb-4">
+                        <h1 className="text-3xl sm:text-4xl lg:text-[46px] font-extrabold tracking-tight leading-[1.2] mb-4 drop-shadow-xs">
                             {t('hero_title')}
                         </h1>
-                        <p className="text-slate-200 text-base sm:text-lg mb-8 leading-relaxed">
+                        <p className="text-slate-200 text-base sm:text-lg mb-8 leading-relaxed max-w-2xl">
                             {t('hero_subtitle')}
                         </p>
 
                         {/* Global Search Bar */}
-                        <form onSubmit={handleSearch} className="bg-white rounded-2xl p-2 shadow-xl flex flex-col sm:flex-row gap-2">
-                            <div className="flex-1 flex items-center gap-3 px-3">
-                                <Search className="w-5 h-5 text-slate-400 shrink-0" />
+                        <form onSubmit={handleSearch} className="bg-white/95 backdrop-blur rounded-2xl p-2 shadow-2xl border border-white/20 flex flex-col sm:flex-row gap-2 transition-all focus-within:ring-4 focus-within:ring-teal-500/30">
+                            <div className="flex-1 flex items-center gap-3 px-3.5">
+                                <Search className="w-5 h-5 text-teal-600 shrink-0" />
                                 <input
                                     type="text"
                                     value={query}
                                     onChange={(e) => setQuery(e.target.value)}
                                     placeholder={t('search_placeholder')}
-                                    className="w-full py-2.5 text-slate-900 placeholder-slate-400 text-sm focus:outline-none"
+                                    className="w-full py-2.5 bg-transparent text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none"
                                 />
                             </div>
                             <button
                                 type="submit"
-                                className="px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm inline-flex items-center justify-center gap-2 transition cursor-pointer"
+                                className="px-7 py-3 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-700 hover:from-teal-500 hover:to-cyan-600 text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg cursor-pointer"
                             >
                                 {t('search_btn')}
                                 <ArrowRight className="w-4 h-4" />
                             </button>
                         </form>
 
-                        {/* Quick Filters + CTAs */}
+                        {/* Quick Filters */}
                         <div className="mt-5 flex flex-wrap items-center gap-2 text-xs">
-                            <span className="text-slate-300 mr-1">{t('quick_search')}</span>
+                            <span className="text-slate-300 font-medium mr-1">{t('quick_search')}</span>
                             {[
                                 { key: 'facebook_page', label: lang === 'bn' ? 'ফেসবুক পেজ' : 'Facebook Page' },
                                 { key: 'website', label: lang === 'bn' ? 'ওয়েবসাইট' : 'Website' },
@@ -124,24 +125,24 @@ export default function HomePage() {
                                     key={item.key}
                                     type="button"
                                     onClick={() => quickFilter(item.key)}
-                                    className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white transition cursor-pointer"
+                                    className="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-teal-500/30 border border-white/20 hover:border-teal-300/50 text-white font-medium transition-all hover:-translate-y-0.5 cursor-pointer"
                                 >
                                     {item.label}
                                 </button>
                             ))}
                         </div>
 
-                        <div className="mt-7 flex flex-wrap gap-3">
+                        <div className="mt-8 flex flex-wrap gap-3.5">
                             <Link
                                 to="/report"
-                                className="px-5 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold text-sm inline-flex items-center gap-2 shadow-md"
+                                className="px-6 py-3 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold text-sm inline-flex items-center gap-2 shadow-lg hover:-translate-y-0.5 transition-all"
                             >
                                 <FilePlus2 className="w-4 h-4" />
                                 {t('cta_report')}
                             </Link>
                             <Link
                                 to="/search"
-                                className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm inline-flex items-center gap-2"
+                                className="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm inline-flex items-center gap-2 backdrop-blur-xs hover:-translate-y-0.5 transition-all"
                             >
                                 {t('cta_explore')}
                             </Link>
@@ -151,21 +152,21 @@ export default function HomePage() {
             </section>
 
             {/* 4-Step How It Works Strip */}
-            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-20">
-                <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20 animate-fade-in-up">
+                <div className="bg-white rounded-2xl border border-slate-200/80 shadow-lg p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     {[
-                        { icon: Search, title: t('step1_t'), desc: t('step1_d') },
-                        { icon: FilePlus2, title: t('step2_t'), desc: t('step2_d') },
-                        { icon: ShieldCheck, title: t('step3_t'), desc: t('step3_d') },
-                        { icon: Users, title: t('step4_t'), desc: t('step4_d') },
+                        { icon: Search, title: t('step1_t'), desc: t('step1_d'), color: 'bg-sky-50 text-sky-700' },
+                        { icon: FilePlus2, title: t('step2_t'), desc: t('step2_d'), color: 'bg-teal-50 text-teal-700' },
+                        { icon: ShieldCheck, title: t('step3_t'), desc: t('step3_d'), color: 'bg-emerald-50 text-emerald-700' },
+                        { icon: Users, title: t('step4_t'), desc: t('step4_d'), color: 'bg-indigo-50 text-indigo-700' },
                     ].map((step, i) => (
-                        <div key={i} className="flex items-start gap-3.5">
-                            <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+                        <div key={i} className="flex items-start gap-3.5 group">
+                            <div className={`w-11 h-11 rounded-xl ${step.color} flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110`}>
                                 <step.icon className="w-5 h-5" />
                             </div>
                             <div>
                                 <h3 className="text-sm font-bold text-slate-900">{step.title}</h3>
-                                <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">{step.desc}</p>
+                                <p className="text-xs text-slate-600 mt-1 leading-relaxed">{step.desc}</p>
                             </div>
                         </div>
                     ))}
@@ -173,13 +174,13 @@ export default function HomePage() {
             </section>
 
             {/* Popular Scam Categories */}
-            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14">
                 <div className="flex items-center justify-between mb-5">
                     <h2 className="text-xl font-bold text-slate-900 border-l-4 border-teal-600 pl-3">
                         {t('popular_categories')}
                     </h2>
-                    <Link to="/categories" className="text-xs font-semibold text-teal-700 hover:underline inline-flex items-center gap-1">
-                        {t('view_all_categories')} <ArrowRight className="w-3.5 h-3.5" />
+                    <Link to="/categories" className="text-xs font-semibold text-teal-700 hover:text-teal-900 inline-flex items-center gap-1 group">
+                        {t('view_all_categories')} <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
                     </Link>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
@@ -189,12 +190,12 @@ export default function HomePage() {
                             <Link
                                 key={cat.id}
                                 to={`/categories/${cat.slug}`}
-                                className="bg-white rounded-xl border border-slate-200 p-4 text-center hover:border-teal-400 hover:shadow-sm transition flex flex-col items-center justify-center gap-2"
+                                className="bg-white rounded-xl border border-slate-200 p-4 text-center hover:border-teal-400 hover-lift flex flex-col items-center justify-center gap-2.5 group"
                             >
-                                <div className="w-10 h-10 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center">
+                                <div className="w-11 h-11 rounded-xl bg-teal-50 group-hover:bg-teal-600 text-teal-700 group-hover:text-white flex items-center justify-center transition-colors duration-200">
                                     <Icon className="w-5 h-5" />
                                 </div>
-                                <span className="text-xs font-semibold text-slate-800 line-clamp-2">
+                                <span className="text-xs font-semibold text-slate-800 line-clamp-2 leading-snug">
                                     {lang === 'bn' ? cat.name_bn : cat.name_en}
                                 </span>
                             </Link>
@@ -204,14 +205,14 @@ export default function HomePage() {
             </section>
 
             {/* Recent Reports + Victim CTA Card */}
-            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14 grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-2">
                     <div className="flex items-center justify-between mb-4">
                         <h2 className="text-xl font-bold text-slate-900 border-l-4 border-teal-600 pl-3">
                             {t('recent_reports')}
                         </h2>
-                        <Link to="/search" className="text-xs font-semibold text-teal-700 hover:underline inline-flex items-center gap-1">
-                            {t('view_all_reports')} <ArrowRight className="w-3.5 h-3.5" />
+                        <Link to="/search" className="text-xs font-semibold text-teal-700 hover:text-teal-900 inline-flex items-center gap-1 group">
+                            {t('view_all_reports')} <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
                         </Link>
                     </div>
                     <div className="space-y-3">
@@ -219,18 +220,18 @@ export default function HomePage() {
                             <Link
                                 key={r.id}
                                 to={`/reports/${r.slug}`}
-                                className="block bg-white rounded-xl border border-slate-200 p-4 hover:border-teal-400 hover:shadow-sm transition"
+                                className="block bg-white rounded-xl border border-slate-200 p-4 hover:border-teal-400 hover-lift transition"
                             >
                                 <div className="flex flex-wrap items-start justify-between gap-2">
                                     <div>
-                                        <h3 className="text-sm font-bold text-slate-900 hover:text-teal-700">{r.title}</h3>
-                                        <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-slate-500">
-                                            <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
+                                        <h3 className="text-sm font-bold text-slate-900 hover:text-teal-700 transition-colors">{r.title}</h3>
+                                        <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-500">
+                                            <span className="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold">
                                                 {lang === 'bn' ? r.category?.name_bn : r.category?.name_en}
                                             </span>
                                             {r.district && (
                                                 <span className="inline-flex items-center gap-1">
-                                                    <MapPin className="w-3.5 h-3.5" /> {r.district}
+                                                    <MapPin className="w-3.5 h-3.5 text-teal-600" /> {r.district}
                                                 </span>
                                             )}
                                             <span className="inline-flex items-center gap-1">
@@ -246,17 +247,18 @@ export default function HomePage() {
                 </div>
 
                 {/* Victim CTA */}
-                <div className="bg-gradient-to-br from-[#093549] to-[#0f5c6e] text-white rounded-2xl p-6 flex flex-col justify-between shadow-md">
-                    <div>
-                        <div className="w-12 h-12 rounded-xl bg-rose-500/20 border border-rose-400/30 flex items-center justify-center text-rose-300 mb-4">
+                <div className="bg-gradient-to-br from-[#072538] via-[#0b3b52] to-[#0f5c6e] text-white rounded-2xl p-6 flex flex-col justify-between shadow-lg relative overflow-hidden">
+                    <div className="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-teal-400/10 blur-xl" />
+                    <div className="relative z-10">
+                        <div className="w-12 h-12 rounded-xl bg-rose-500/20 border border-rose-400/30 flex items-center justify-center text-rose-300 mb-4 animate-float-slow">
                             <AlertTriangle className="w-6 h-6" />
                         </div>
-                        <h3 className="text-xl font-bold leading-snug mb-2">{t('victim_cta_title')}</h3>
+                        <h3 className="text-xl font-bold leading-snug mb-2.5">{t('victim_cta_title')}</h3>
                         <p className="text-sm text-slate-200 leading-relaxed mb-6">{t('victim_cta_desc')}</p>
                     </div>
                     <Link
                         to="/report"
-                        className="w-full py-3 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm text-center inline-flex items-center justify-center gap-2 transition"
+                        className="relative z-10 w-full py-3.5 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold text-sm text-center inline-flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5 shadow-md"
                     >
                         {t('report_now')}
                         <ArrowRight className="w-4 h-4" />
@@ -266,13 +268,13 @@ export default function HomePage() {
 
             {/* Real Community Statistics Bar */}
             {data?.stats && (
-                <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
-                    <div className="bg-gradient-to-r from-teal-50 to-cyan-50 border border-teal-200/70 rounded-2xl p-6 grid grid-cols-2 lg:grid-cols-5 gap-6 items-center">
+                <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14">
+                    <div className="bg-gradient-to-r from-teal-50 via-cyan-50 to-sky-50 border border-teal-200/80 rounded-2xl p-6 grid grid-cols-2 lg:grid-cols-5 gap-6 items-center shadow-xs">
                         <div className="col-span-2 lg:col-span-1">
+                            <div className="inline-flex items-center gap-1.5 text-teal-700 text-xs font-bold uppercase tracking-wider mb-1">
+                                <Sparkles className="w-3.5 h-3.5" /> Live Stats
+                            </div>
                             <h3 className="text-base font-bold text-slate-900">{t('community_impact')}</h3>
-                            <p className="text-xs text-slate-600 mt-0.5">
-                                {lang === 'bn' ? 'লাইভ প্ল্যাটফর্ম ডেটা' : 'Live verified database metrics'}
-                            </p>
                         </div>
                         {[
                             { icon: FileText, val: data.stats.total_public_reports, label: t('stat_reports') },
@@ -280,13 +282,13 @@ export default function HomePage() {
                             { icon: ShieldCheck, val: data.stats.total_entities, label: t('stat_entities') },
                             { icon: Users, val: data.stats.registered_users, label: t('stat_users') },
                         ].map((s, idx) => (
-                            <div key={idx} className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-xl bg-white text-teal-700 flex items-center justify-center shadow-xs">
+                            <div key={idx} className="flex items-center gap-3 group">
+                                <div className="w-11 h-11 rounded-xl bg-white text-teal-700 flex items-center justify-center shadow-xs group-hover:scale-110 transition-transform">
                                     <s.icon className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <div className="text-xl font-bold text-slate-900">{s.val}</div>
-                                    <div className="text-xs text-slate-600">{s.label}</div>
+                                    <div className="text-2xl font-extrabold text-slate-900">{s.val}</div>
+                                    <div className="text-xs font-medium text-slate-600">{s.label}</div>
                                 </div>
                             </div>
                         ))}
@@ -295,14 +297,14 @@ export default function HomePage() {
             )}
 
             {/* Latest Alerts & FAQ */}
-            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14 grid grid-cols-1 lg:grid-cols-3 gap-8">
                 <div className="lg:col-span-2">
                     <div className="flex items-center justify-between mb-4">
                         <h2 className="text-xl font-bold text-slate-900 border-l-4 border-teal-600 pl-3">
                             {t('alerts_awareness')}
                         </h2>
-                        <Link to="/blog" className="text-xs font-semibold text-teal-700 hover:underline inline-flex items-center gap-1">
-                            {t('view_all_articles')} <ArrowRight className="w-3.5 h-3.5" />
+                        <Link to="/blog" className="text-xs font-semibold text-teal-700 hover:text-teal-900 inline-flex items-center gap-1 group">
+                            {t('view_all_articles')} <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
                         </Link>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -310,20 +312,20 @@ export default function HomePage() {
                             <Link
                                 key={art.id}
                                 to={`/blog/${art.slug}`}
-                                className="bg-white rounded-xl border border-slate-200 p-4 hover:border-teal-400 hover:shadow-sm transition flex flex-col justify-between"
+                                className="bg-white rounded-xl border border-slate-200 p-4 hover:border-teal-400 hover-lift flex flex-col justify-between"
                             >
                                 <div>
-                                    <span className="inline-block px-2 py-0.5 rounded bg-teal-50 text-teal-700 text-[11px] font-semibold uppercase mb-2">
+                                    <span className="inline-block px-2.5 py-0.5 rounded-md bg-teal-50 text-teal-700 text-[11px] font-bold uppercase mb-2.5">
                                         {art.content_type}
                                     </span>
-                                    <h3 className="text-sm font-bold text-slate-900 line-clamp-2 mb-2">
+                                    <h3 className="text-sm font-bold text-slate-900 line-clamp-2 mb-2 leading-snug">
                                         {lang === 'bn' ? art.title_bn : art.title_en}
                                     </h3>
-                                    <p className="text-xs text-slate-600 line-clamp-3">
+                                    <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed">
                                         {lang === 'bn' ? art.excerpt_bn : art.excerpt_en}
                                     </p>
                                 </div>
-                                <div className="mt-3 text-[11px] text-slate-400">
+                                <div className="mt-4 text-[11px] text-slate-400 font-medium">
                                     {new Date(art.published_at).toLocaleDateString()}
                                 </div>
                             </Link>
@@ -336,17 +338,17 @@ export default function HomePage() {
                     <h2 className="text-xl font-bold text-slate-900 mb-4">{t('faq_title')}</h2>
                     <div className="space-y-2.5">
                         {FAQS.map((item, idx) => (
-                            <div key={idx} className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                            <div key={idx} className="bg-white rounded-xl border border-slate-200 overflow-hidden transition-shadow hover:shadow-xs">
                                 <button
                                     type="button"
                                     onClick={() => setOpenFaq(openFaq === idx ? -1 : idx)}
-                                    className="w-full px-4 py-3 text-left flex items-center justify-between text-xs font-semibold text-slate-900 cursor-pointer"
+                                    className="w-full px-4 py-3.5 text-left flex items-center justify-between text-xs font-bold text-slate-900 cursor-pointer"
                                 >
                                     <span>{lang === 'bn' ? item.q_bn : item.q_en}</span>
-                                    <ChevronDown className={`w-4 h-4 text-slate-400 transition ${openFaq === idx ? 'rotate-180' : ''}`} />
+                                    <ChevronDown className={`w-4 h-4 text-teal-600 transition-transform duration-200 ${openFaq === idx ? 'rotate-180' : ''}`} />
                                 </button>
                                 {openFaq === idx && (
-                                    <div className="px-4 pb-3 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-2">
+                                    <div className="px-4 pb-3.5 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-2.5 animate-fade-in-up">
                                         {lang === 'bn' ? item.a_bn : item.a_en}
                                     </div>
                                 )}
@@ -358,16 +360,16 @@ export default function HomePage() {
 
             {/* Bottom CTA Banner */}
             <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14">
-                <div className="bg-gradient-to-r from-teal-50 to-sky-50 border border-teal-200 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="bg-gradient-to-r from-teal-50 via-cyan-50 to-sky-50 border border-teal-200 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xs">
                     <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-2xl bg-teal-600 text-white flex items-center justify-center shrink-0">
-                            <ShieldCheck className="w-6 h-6" />
+                        <div className="w-12 h-12 rounded-2xl bg-teal-600 text-white flex items-center justify-center shrink-0 animate-float-slow shadow-md">
+                            <ShieldAlert className="w-6 h-6" />
                         </div>
                         <h3 className="text-lg font-bold text-slate-900">{t('bottom_cta_title')}</h3>
                     </div>
                     <Link
                         to="/report"
-                        className="px-6 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm inline-flex items-center gap-2 shrink-0"
+                        className="px-6 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm inline-flex items-center gap-2 shrink-0 shadow-sm hover:-translate-y-0.5 transition-all"
                     >
                         {t('report_now')} <ArrowRight className="w-4 h-4" />
                     </Link>
