@@ -38,6 +38,9 @@ export default function SubmitReportPage() {
         financial_loss_bdt: '',
         mfs_account_type: '',
         mfs_account_number: '',
+        reporter_phone: '',
+        reporter_email: '',
+        location_details: '',
         is_anonymous: true,
         consent_given: false,
     });
@@ -276,7 +279,44 @@ export default function SubmitReportPage() {
                     )}
                 </div>
 
-                {/* 5. Consent & Submit */}
+                {/* 5. Reporter Private Contact Info */}
+                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3">
+                    <div>
+                        <h3 className="text-xs font-bold text-slate-900">
+                            {lang === 'bn' ? 'আপনার ব্যক্তিগত যোগাযোগের তথ্য (সম্পূর্ণ গোপন)' : 'Your Private Contact Information (Strictly Hidden)'}
+                        </h3>
+                        <p className="text-[11px] text-teal-800 font-medium mt-0.5">
+                            {lang === 'bn'
+                                ? '🔒 নিশ্চিন্ত থাকুন: আপনার ফোন নম্বর, ইমেইল ও ঠিকানা কখনোই কোনো সাধারণ ব্যবহারকারীর কাছে প্রকাশ করা হবে না। এটি শুধুমাত্র যাচাইয়ের জন্য গোপন রাখা হবে।'
+                                : '🔒 Privacy Guarantee: Your phone, email, and address will NEVER be shown to any public user. They remain strictly hidden.'}
+                        </p>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input
+                            required
+                            placeholder={lang === 'bn' ? 'আপনার ফোন নম্বর *' : 'Your Phone Number *'}
+                            value={form.reporter_phone}
+                            onChange={(e) => setForm({ ...form, reporter_phone: e.target.value })}
+                            className={inputCls}
+                        />
+                        <input
+                            type="email"
+                            placeholder={lang === 'bn' ? 'আপনার ইমেইল (ঐচ্ছিক)' : 'Your Email (optional)'}
+                            value={form.reporter_email}
+                            onChange={(e) => setForm({ ...form, reporter_email: e.target.value })}
+                            className={inputCls}
+                        />
+                        <input
+                            required
+                            placeholder={lang === 'bn' ? 'আপনার ঠিকানা / এলাকা *' : 'Your Address / Location *'}
+                            value={form.location_details}
+                            onChange={(e) => setForm({ ...form, location_details: e.target.value })}
+                            className={inputCls}
+                        />
+                    </div>
+                </div>
+
+                {/* 6. Consent & Submit */}
                 <div className="space-y-3 pt-2 border-t border-slate-100 text-xs">
                     <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-amber-900 flex gap-2">
                         <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
