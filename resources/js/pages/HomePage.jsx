@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
     Search, FilePlus2, ShieldCheck, Users, ArrowRight, ShoppingCart, Globe,
@@ -55,6 +55,7 @@ export default function HomePage() {
     const [openFaq, setOpenFaq] = useState(0);
     const [slideIdx, setSlideIdx] = useState(0);
     const [paused, setPaused] = useState(false);
+    const sliderRef = useRef(null);
 
     useEffect(() => {
         api.get('/home').then((res) => setData(res.data)).catch(() => {});
@@ -64,7 +65,17 @@ export default function HomePage() {
     useEffect(() => {
         if (paused || reportsList.length <= 1) return;
         const timer = setInterval(() => {
-            setSlideIdx((prev) => (prev + 1) % reportsList.length);
+            setSlideIdx((prev) => {
+                const next = (prev + 1) % reportsList.length;
+                if (sliderRef.current) {
+                    const cardWidth = sliderRef.current.firstElementChild?.offsetWidth || 320;
+                    sliderRef.current.scrollTo({
+                        left: next === 0 ? 0 : next * (cardWidth + 20),
+                        behavior: 'smooth',
+                    });
+                }
+                return next;
+            });
         }, 3500);
         return () => clearInterval(timer);
     }, [paused, reportsList.length]);
@@ -239,20 +250,19 @@ export default function HomePage() {
                         </Link>
                     </div>
                     <div
-                        className="overflow-hidden"
+                        ref={sliderRef}
                         onMouseEnter={() => setPaused(true)}
                         onMouseLeave={() => setPaused(false)}
+                        onTouchStart={() => setPaused(true)}
+                        onTouchEnd={() => setPaused(false)}
+                        className="flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                     >
-                        <div
-                            className="flex transition-transform duration-700 ease-in-out -mx-2.5"
-                            style={{ transform: `translateX(-${slideIdx * 25}%)` }}
-                        >
-                            {[...reportsList, ...reportsList].map((r, idx) => (
-                                <div key={`${r.id}-${idx}`} className="w-full sm:w-1/2 lg:w-1/4 shrink-0 px-2.5">
-                                    <Link
-                                        to={`/reports/${r.slug}`}
-                                        className="bg-white rounded-2xl border border-slate-200 overflow-hidden hover:border-teal-400 hover-lift transition flex flex-col justify-between group h-full"
-                                    >
+                        {reportsList.map((r) => (
+                            <div key={r.id} className="w-[85%] sm:w-[calc(50%-10px)] lg:w-[calc(25%-15px)] shrink-0 snap-start">
+                                <Link
+                                    to={`/reports/${r.slug}`}
+                                    className="bg-white rounded-2xl border border-slate-200 overflow-hidden hover:border-teal-400 hover-lift transition flex flex-col justify-between group h-full"
+                                >
                                 <div>
                                     {/* Large Top Thumbnail */}
                                     <div className="h-44 w-full bg-teal-50 relative overflow-hidden border-b border-slate-100">
@@ -308,10 +318,9 @@ export default function HomePage() {
                                         </span>
                                     </div>
                                 </div>
-                                    </Link>
-                                </div>
-                            ))}
-                        </div>
+                                </Link>
+                            </div>
+                        ))}
                     </div>
                 </div>
             </section>
