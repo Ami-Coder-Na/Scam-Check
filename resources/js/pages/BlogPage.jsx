@@ -44,7 +44,7 @@ export default function BlogPage() {
     }
 
     return (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8">
             <h1 className="text-2xl font-bold text-slate-900 mb-2">
                 {lang === 'bn' ? 'সতর্কতা ও সচেতনতা ব্লগ' : 'Scam Awareness & Educational Blog'}
             </h1>

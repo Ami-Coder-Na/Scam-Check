@@ -76,7 +76,7 @@ export default function HomePage() {
                     className="absolute inset-0 w-full h-full object-cover object-right scale-105 transition-transform duration-1000"
                 />
                 <div className="absolute inset-0 bg-gradient-to-r from-[#061e2e]/95 via-[#0a364d]/85 to-[#072538]/30" />
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 relative z-10">
+                <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-16 lg:py-24 relative z-10">
                     <div className="max-w-3xl animate-fade-in-up">
                         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-500/20 border border-teal-400/35 text-teal-200 text-xs font-semibold mb-5 backdrop-blur-xs">
                             <span className="w-2 h-2 rounded-full bg-teal-400 animate-pulse" />
@@ -152,7 +152,7 @@ export default function HomePage() {
             </section>
 
             {/* 4-Step How It Works Strip */}
-            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20 animate-fade-in-up">
+            <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 -mt-8 relative z-20 animate-fade-in-up">
                 <div className="bg-white rounded-2xl border border-slate-200/80 shadow-lg p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     {[
                         { icon: Search, title: t('step1_t'), desc: t('step1_d'), color: 'bg-sky-50 text-sky-700' },
@@ -174,7 +174,7 @@ export default function HomePage() {
             </section>
 
             {/* Popular Scam Categories */}
-            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14">
+            <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mt-14">
                 <div className="flex items-center justify-between mb-5">
                     <h2 className="text-xl font-bold text-slate-900 border-l-4 border-teal-600 pl-3">
                         {t('popular_categories')}
@@ -205,7 +205,7 @@ export default function HomePage() {
             </section>
 
             {/* Recent Reports + Victim CTA Card */}
-            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14 grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mt-14 grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-2">
                     <div className="flex items-center justify-between mb-4">
                         <h2 className="text-xl font-bold text-slate-900 border-l-4 border-teal-600 pl-3">
@@ -268,7 +268,7 @@ export default function HomePage() {
 
             {/* Real Community Statistics Bar */}
             {data?.stats && (
-                <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14">
+                <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mt-14">
                     <div className="bg-gradient-to-r from-teal-50 via-cyan-50 to-sky-50 border border-teal-200/80 rounded-2xl p-6 grid grid-cols-2 lg:grid-cols-5 gap-6 items-center shadow-xs">
                         <div className="col-span-2 lg:col-span-1">
                             <div className="inline-flex items-center gap-1.5 text-teal-700 text-xs font-bold uppercase tracking-wider mb-1">
@@ -297,7 +297,7 @@ export default function HomePage() {
             )}
 
             {/* Latest Alerts & FAQ */}
-            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14 grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mt-14 grid grid-cols-1 lg:grid-cols-3 gap-8">
                 <div className="lg:col-span-2">
                     <div className="flex items-center justify-between mb-4">
                         <h2 className="text-xl font-bold text-slate-900 border-l-4 border-teal-600 pl-3">
@@ -359,7 +359,7 @@ export default function HomePage() {
             </section>
 
             {/* Bottom CTA Banner */}
-            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14">
+            <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mt-14">
                 <div className="bg-gradient-to-r from-teal-50 via-cyan-50 to-sky-50 border border-teal-200 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xs">
                     <div className="flex items-center gap-4">
                         <div className="w-12 h-12 rounded-2xl bg-teal-600 text-white flex items-center justify-center shrink-0 animate-float-slow shadow-md">
