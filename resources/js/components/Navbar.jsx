@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { ShieldCheck, Globe, Menu, X, FilePlus2, LogOut, LayoutDashboard, ShieldAlert } from 'lucide-react';
+import { ShieldCheck, Globe, Menu, X, FilePlus2, User, LogOut, LayoutDashboard, ShieldAlert } from 'lucide-react';
 import { useLang } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 
@@ -83,13 +83,23 @@ export default function Navbar() {
                             </button>
                         </div>
                     ) : (
-                        <Link
-                            to="/report"
-                            className="inline-flex items-center gap-1.5 px-4.5 py-2.5 rounded-lg bg-teal-700 text-white text-xs font-bold hover:bg-teal-800 shadow-xs"
-                        >
-                            <FilePlus2 className="w-3.5 h-3.5" />
-                            {t('nav_submit')}
-                        </Link>
+                        <div className="flex items-center gap-2">
+                            <Link
+                                to="/login"
+                                title={t('nav_login')}
+                                aria-label={t('nav_login')}
+                                className="p-2.5 rounded-lg border border-slate-200 text-slate-700 hover:text-teal-700 hover:border-teal-300 hover:bg-teal-50 transition-colors"
+                            >
+                                <User className="w-4 h-4" />
+                            </Link>
+                            <Link
+                                to="/report"
+                                className="inline-flex items-center gap-1.5 px-4.5 py-2.5 rounded-lg bg-teal-700 text-white text-xs font-bold hover:bg-teal-800 shadow-xs"
+                            >
+                                <FilePlus2 className="w-3.5 h-3.5" />
+                                {t('nav_submit')}
+                            </Link>
+                        </div>
                     )}
                 </div>
 
