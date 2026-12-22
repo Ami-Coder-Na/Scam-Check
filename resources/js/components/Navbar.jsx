@@ -42,7 +42,6 @@ export default function Navbar() {
                         {t('nav_reports')}
                     </NavLink>
                     <NavLink to="/categories" className={navLinkClass}>{t('nav_categories')}</NavLink>
-                    <NavLink to="/blog" className={navLinkClass}>{t('nav_blog')}</NavLink>
                     <NavLink to="/news" className={navLinkClass}>{t('nav_news')}</NavLink>
                 </nav>
 
@@ -125,7 +124,6 @@ export default function Navbar() {
                     <Link to="/" onClick={() => setOpen(false)} className="block py-2 text-sm font-medium text-slate-700">{t('nav_home')}</Link>
                     <Link to="/search" onClick={() => setOpen(false)} className="block py-2 text-sm font-medium text-slate-700">{t('nav_reports')}</Link>
                     <Link to="/categories" onClick={() => setOpen(false)} className="block py-2 text-sm font-medium text-slate-700">{t('nav_categories')}</Link>
-                    <Link to="/blog" onClick={() => setOpen(false)} className="block py-2 text-sm font-medium text-slate-700">{t('nav_blog')}</Link>
                     <Link to="/news" onClick={() => setOpen(false)} className="block py-2 text-sm font-medium text-slate-700">{t('nav_news')}</Link>
                     <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
                         <button onClick={() => toggleLang()} className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold">
