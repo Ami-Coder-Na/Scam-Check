@@ -5,6 +5,7 @@ import { LanguageProvider } from './context/LanguageContext';
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import ScrollToTopButton from './components/ScrollToTopButton';
 import HomePage from './pages/HomePage';
 import SearchPage from './pages/SearchPage';
 import ReportDetailPage from './pages/ReportDetailPage';
@@ -46,6 +47,7 @@ function App() {
                             </Routes>
                         </main>
                         <Footer />
+                        <ScrollToTopButton />
                     </div>
                 </BrowserRouter>
             </AuthProvider>
