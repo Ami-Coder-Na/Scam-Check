@@ -10,7 +10,7 @@ export default function AuthPage() {
     const navigate = useNavigate();
 
     const [mode, setMode] = useState('login');
-    const [form, setForm] = useState({ name: '', email: '', phone: '', password: '', password_confirmation: '' });
+    const [form, setForm] = useState({ identifier: '', phone: '', password: '', password_confirmation: '' });
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
 
@@ -20,8 +20,8 @@ export default function AuthPage() {
         setLoading(true);
         try {
             const user = mode === 'login'
-                ? await login(form.email, form.password)
-                : await register({ ...form, locale: lang });
+                ? await login(form.identifier, form.password)
+                : await register({ phone: form.phone, password: form.password, password_confirmation: form.password_confirmation, locale: lang });
             navigate(user.is_staff ? '/admin' : '/dashboard');
         } catch (err) {
             setError(err.response?.data?.message || 'Authentication failed.');
@@ -50,13 +50,25 @@ export default function AuthPage() {
                 {error && <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">{error}</div>}
 
                 <form onSubmit={handleSubmit} className="space-y-3 text-xs">
-                    {mode === 'register' && (
-                        <>
-                            <input required placeholder={lang === 'bn' ? 'পূর্ণ নাম *' : 'Full Name *'} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
-                            <input placeholder={lang === 'bn' ? 'ফোন নম্বর (ঐচ্ছিক)' : 'Phone (optional)'} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
-                        </>
+                    {mode === 'login' ? (
+                        <input
+                            required
+                            type="text"
+                            placeholder={lang === 'bn' ? 'ফোন নম্বর বা ইমেইল *' : 'Phone Number or Email *'}
+                            value={form.identifier}
+                            onChange={(e) => setForm({ ...form, identifier: e.target.value })}
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200"
+                        />
+                    ) : (
+                        <input
+                            required
+                            type="tel"
+                            placeholder={lang === 'bn' ? 'ফোন নম্বর (যেমন: 017XXXXXXXX) *' : 'Phone Number (e.g. 017XXXXXXXX) *'}
+                            value={form.phone}
+                            onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200"
+                        />
                     )}
-                    <input required type="email" placeholder={lang === 'bn' ? 'ইমেইল ঠিকানা *' : 'Email Address *'} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
                     <input required type="password" placeholder={lang === 'bn' ? 'পাসওয়ার্ড *' : 'Password *'} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
                     {mode === 'register' && (
                         <input required type="password" placeholder={lang === 'bn' ? 'পাসওয়ার্ড নিশ্চিত করুন *' : 'Confirm Password *'} value={form.password_confirmation} onChange={(e) => setForm({ ...form, password_confirmation: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />

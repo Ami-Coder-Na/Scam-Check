@@ -16,17 +16,18 @@ class AuthController extends Controller
     public function register(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'min:2', 'max:120'],
-            'email' => ['required', 'email:rfc', 'max:160', 'unique:users,email'],
-            'phone' => ['nullable', 'string', 'max:20'],
+            'name' => ['nullable', 'string', 'min:2', 'max:120'],
+            'email' => ['nullable', 'email:rfc', 'max:160', 'unique:users,email'],
+            'phone' => ['required', 'string', 'min:10', 'max:20', 'unique:users,phone'],
             'locale' => ['nullable', 'in:bn,en'],
-            'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
+            'password' => ['required', 'confirmed', Password::min(6)],
         ]);
 
+        $digits = preg_replace('/\D+/', '', $validated['phone']);
         $user = User::create([
-            'name' => $validated['name'],
-            'email' => strtolower($validated['email']),
-            'phone' => $validated['phone'] ?? null,
+            'name' => $validated['name'] ?? ('User '.substr($digits, -4)),
+            'email' => isset($validated['email']) ? strtolower($validated['email']) : ($digits.'@phone.scamcheckbd.org'),
+            'phone' => $validated['phone'],
             'locale' => $validated['locale'] ?? 'bn',
             'password' => $validated['password'],
             'is_active' => true,
@@ -49,15 +50,19 @@ class AuthController extends Controller
     public function login(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'email' => ['required', 'email'],
+            'identifier' => ['required_without:email', 'string'],
+            'email' => ['required_without:identifier', 'string'],
             'password' => ['required', 'string'],
         ]);
 
-        $user = User::where('email', strtolower($validated['email']))->first();
+        $id = trim((string) ($validated['identifier'] ?? $validated['email'] ?? ''));
+        $user = filter_var($id, FILTER_VALIDATE_EMAIL)
+            ? User::where('email', strtolower($id))->first()
+            : User::where('phone', $id)->orWhere('phone', '+88'.$id)->first();
 
         if (!$user || !Hash::check($validated['password'], $user->password)) {
-            AuditLogger::log('user.login_failed', null, null, ['email' => $validated['email']], null, $request);
-            return response()->json(['message' => 'Invalid email or password.'], 422);
+            AuditLogger::log('user.login_failed', null, null, ['identifier' => $id], null, $request);
+            return response()->json(['message' => 'Invalid credentials.'], 422);
         }
 
         if (!$user->is_active) {
