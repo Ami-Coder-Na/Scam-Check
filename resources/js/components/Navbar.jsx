@@ -80,13 +80,6 @@ export default function Navbar() {
                                 <LayoutDashboard className="w-3.5 h-3.5" />
                                 {t('nav_dashboard')}
                             </Link>
-                            <button
-                                onClick={handleLogout}
-                                title={t('nav_logout')}
-                                className="p-2 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 cursor-pointer"
-                            >
-                                <LogOut className="w-4 h-4" />
-                            </button>
                         </div>
                     ) : (
                         <div className="flex items-center gap-2">
