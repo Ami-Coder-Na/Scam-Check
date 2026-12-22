@@ -213,4 +213,28 @@ class AdminReportController extends Controller
 
         return response()->json(['entity' => $entity, 'report' => $report]);
     }
+
+    public function bulkModerate(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:reports,id'],
+            'action' => ['required', 'in:approve,reject'],
+        ]);
+
+        $isApprove = $validated['action'] === 'approve';
+        Report::whereIn('id', $validated['ids'])->update([
+            'status' => $isApprove ? Report::STATUS_APPROVED : Report::STATUS_REJECTED,
+            'is_public' => $isApprove,
+            'moderated_by' => $request->user()->id,
+            'moderated_at' => now(),
+        ]);
+
+        AuditLogger::log('report.bulk_moderated', null, null, [
+            'action' => $validated['action'],
+            'count' => count($validated['ids']),
+        ], $request->user()->id, $request);
+
+        return response()->json(['message' => 'Reports updated successfully.']);
+    }
 }

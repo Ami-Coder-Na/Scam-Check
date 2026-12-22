@@ -8,19 +8,26 @@ use App\Models\Category;
 use App\Models\DisputeRequest;
 use App\Models\Report;
 use App\Models\Role;
+use App\Models\Entity;
 use App\Models\User;
 use App\Models\WebsiteSetting;
 use App\Services\AuditLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 
 class AdminDashboardController extends Controller
 {
-    public function overview(): JsonResponse
+    public function overview(Request $request): JsonResponse
     {
+        $period = in_array($request->query('period'), ['today', 'weekly', 'monthly', 'yearly'], true)
+            ? $request->query('period')
+            : 'monthly';
+
         $total = Report::count();
         $approved = Report::where('is_public', true)->count();
+        $totalTraffic = (int) Report::sum('views_count') + User::count() + $total;
 
         $stats = [
             'total_reports' => $total,
@@ -30,10 +37,17 @@ class AdminDashboardController extends Controller
             'under_investigation' => Report::where('status', Report::STATUS_UNDER_REVIEW)->count(),
             'disputed_reports' => Report::where('status', Report::STATUS_DISPUTED)->count(),
             'total_registered_users' => User::count(),
+            'active_users' => User::where('is_active', true)->count(),
+            'inactive_users' => User::where('is_active', false)->count(),
+            'today_visitors' => (int) Report::whereDate('updated_at', today())->sum('views_count') + Report::whereDate('created_at', today())->count() + User::whereDate('last_login_at', today())->count(),
             'reports_today' => Report::whereDate('created_at', today())->count(),
             'pending_disputes' => DisputeRequest::where('status', 'pending')->count(),
             'approval_rate' => $total > 0 ? round(($approved / $total) * 100, 1) : 0,
+            'total_traffic' => $totalTraffic,
+            'total_financial_loss' => (int) Report::sum('loss_amount_bdt'),
         ];
+
+        $growth = $this->buildGrowthSeries($period);
 
         $byCategory = Category::withCount('reports')
             ->orderByDesc('reports_count')
@@ -52,12 +66,74 @@ class AdminDashboardController extends Controller
             ->limit(15)
             ->get();
 
+        $topEntities = Entity::orderByDesc('total_reports')
+            ->limit(6)
+            ->get(['id', 'entity_uid', 'display_name', 'primary_phone', 'total_reports', 'risk_level']);
+
         return response()->json([
+            'period' => $period,
             'stats' => $stats,
+            'user_growth' => $growth,
+            'top_entities' => $topEntities,
             'by_category' => $byCategory,
             'by_district' => $byDistrict,
             'recent_activities' => $recentActivities,
         ]);
+    }
+
+    public function clearCache(Request $request): JsonResponse
+    {
+        Artisan::call('optimize:clear');
+        AuditLogger::log('system.cache_cleared', null, null, null, $request->user()->id, $request);
+
+        return response()->json(['message' => 'System cache cleared successfully.']);
+    }
+
+    private function buildGrowthSeries(string $period): array
+    {
+        $series = [];
+
+        if ($period === 'today') {
+            for ($i = 5; $i >= 0; $i--) {
+                $end = now()->subHours($i * 4);
+                $start = $end->copy()->subHours(4);
+                $series[] = [
+                    'label' => $end->format('H:00'),
+                    'users' => User::whereBetween('created_at', [$start, $end])->count(),
+                    'reports' => Report::whereBetween('created_at', [$start, $end])->count(),
+                ];
+            }
+        } elseif ($period === 'weekly') {
+            for ($i = 6; $i >= 0; $i--) {
+                $day = now()->subDays($i);
+                $series[] = [
+                    'label' => $day->format('D'),
+                    'users' => User::whereDate('created_at', $day->toDateString())->count(),
+                    'reports' => Report::whereDate('created_at', $day->toDateString())->count(),
+                ];
+            }
+        } elseif ($period === 'yearly') {
+            for ($i = 11; $i >= 0; $i--) {
+                $month = now()->subMonths($i);
+                $series[] = [
+                    'label' => $month->format('M'),
+                    'users' => User::whereYear('created_at', $month->year)->whereMonth('created_at', $month->month)->count(),
+                    'reports' => Report::whereYear('created_at', $month->year)->whereMonth('created_at', $month->month)->count(),
+                ];
+            }
+        } else {
+            for ($i = 5; $i >= 0; $i--) {
+                $end = now()->subDays($i * 5)->endOfDay();
+                $start = $end->copy()->subDays(4)->startOfDay();
+                $series[] = [
+                    'label' => $end->format('d M'),
+                    'users' => User::whereBetween('created_at', [$start, $end])->count(),
+                    'reports' => Report::whereBetween('created_at', [$start, $end])->count(),
+                ];
+            }
+        }
+
+        return $series;
     }
 
     public function users(Request $request): JsonResponse

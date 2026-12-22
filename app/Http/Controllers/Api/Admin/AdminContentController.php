@@ -89,4 +89,42 @@ class AdminContentController extends Controller
 
         return response()->json(['article' => $article], 201);
     }
+
+    public function updateArticle(Request $request, int $id): JsonResponse
+    {
+        $article = Article::findOrFail($id);
+
+        $validated = $request->validate([
+            'article_category_id' => ['sometimes', 'integer', 'exists:article_categories,id'],
+            'title_en' => ['sometimes', 'string', 'max:255'],
+            'title_bn' => ['sometimes', 'string', 'max:300'],
+            'excerpt_en' => ['nullable', 'string'],
+            'excerpt_bn' => ['nullable', 'string'],
+            'content_en' => ['sometimes', 'string'],
+            'content_bn' => ['sometimes', 'string'],
+            'content_type' => ['sometimes', 'in:guide,alert,trend,case_study'],
+            'status' => ['sometimes', 'in:draft,scheduled,published'],
+            'published_at' => ['nullable', 'date'],
+        ]);
+
+        if (($validated['status'] ?? null) === 'published' && empty($article->published_at) && empty($validated['published_at'])) {
+            $validated['published_at'] = now();
+        }
+
+        $article->update($validated);
+        AuditLogger::log('article.updated', $article, null, ['slug' => $article->slug], $request->user()->id, $request);
+
+        return response()->json(['article' => $article->fresh()]);
+    }
+
+    public function deleteArticle(Request $request, int $id): JsonResponse
+    {
+        $article = Article::findOrFail($id);
+        $slug = $article->slug;
+        $article->delete();
+
+        AuditLogger::log('article.deleted', null, ['slug' => $slug], null, $request->user()->id, $request);
+
+        return response()->json(['message' => 'Article deleted successfully.']);
+    }
 }

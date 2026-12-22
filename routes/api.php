@@ -70,6 +70,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/overview', [AdminDashboardController::class, 'overview']);
 
         Route::get('/reports', [AdminReportController::class, 'index']);
+        Route::post('/reports/bulk-moderate', [AdminReportController::class, 'bulkModerate']);
         Route::get('/reports/{id}', [AdminReportController::class, 'show']);
         Route::post('/reports/{id}/moderate', [AdminReportController::class, 'moderate']);
         Route::put('/reports/{id}/public-fields', [AdminReportController::class, 'updatePublicFields']);
@@ -89,6 +90,8 @@ Route::prefix('v1')->group(function () {
 
             Route::get('/articles', [AdminContentController::class, 'articles']);
             Route::post('/articles', [AdminContentController::class, 'storeArticle']);
+            Route::put('/articles/{id}', [AdminContentController::class, 'updateArticle']);
+            Route::delete('/articles/{id}', [AdminContentController::class, 'deleteArticle']);
 
             Route::get('/users', [AdminDashboardController::class, 'users']);
             Route::post('/users/{id}/toggle-status', [AdminDashboardController::class, 'toggleUserStatus']);
@@ -96,6 +99,7 @@ Route::prefix('v1')->group(function () {
 
             Route::get('/settings', [AdminDashboardController::class, 'settings']);
             Route::post('/settings', [AdminDashboardController::class, 'updateSettings']);
+            Route::post('/system/clear-cache', [AdminDashboardController::class, 'clearCache']);
             Route::get('/audit-logs', [AdminDashboardController::class, 'auditLogs']);
         });
     });

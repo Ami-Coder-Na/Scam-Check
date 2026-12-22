@@ -17,7 +17,11 @@ export default function AdminDashboardPage() {
     const [loginError, setLoginError] = useState('');
     const [loginLoading, setLoginLoading] = useState(false);
 
-    const [tab, setTab] = useState('overview');
+    const [tab, setTabState] = useState(() => localStorage.getItem('admin_active_tab') || 'overview');
+    const setTab = (nextTab) => {
+        localStorage.setItem('admin_active_tab', nextTab);
+        setTabState(nextTab);
+    };
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [overview, setOverview] = useState(null);
     const [reports, setReports] = useState([]);
@@ -35,8 +39,21 @@ export default function AdminDashboardPage() {
     const [newArticle, setNewArticle] = useState({
         article_category_id: '1', title_en: '', title_bn: '', content_en: '', content_bn: '', content_type: 'guide', status: 'published',
     });
+    const [editingArticleId, setEditingArticleId] = useState(null);
+    const [newCategory, setNewCategory] = useState({ name_en: '', name_bn: '', icon: 'shield-alert' });
 
-    const loadOverview = () => api.get('/admin/overview').then((r) => setOverview(r.data)).catch(() => {});
+    const [period, setPeriod] = useState('monthly');
+    const [selectedReportIds, setSelectedReportIds] = useState([]);
+    const [reportSearch, setReportSearch] = useState('');
+    const [perPage, setPerPage] = useState(10);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [userSearch, setUserSearch] = useState('');
+    const [userStatusFilter, setUserStatusFilter] = useState('');
+    const [userPerPage, setUserPerPage] = useState(10);
+    const [userPage, setUserPage] = useState(1);
+    const [cacheMsg, setCacheMsg] = useState('');
+
+    const loadOverview = (p = period) => api.get('/admin/overview', { params: { period: p } }).then((r) => setOverview(r.data)).catch(() => {});
     const loadReports = () => api.get('/admin/reports', { params: { status: statusFilter } }).then((r) => setReports(r.data.reports?.data || [])).catch(() => {});
     const loadDisputes = () => api.get('/admin/disputes').then((r) => setDisputesData(r.data)).catch(() => {});
     const loadUsers = () => api.get('/admin/users').then((r) => setUsersData(r.data.users?.data || [])).catch(() => {});
@@ -192,14 +209,87 @@ export default function AdminDashboardPage() {
 
     const createArticle = async (e) => {
         e.preventDefault();
-        await api.post('/admin/articles', newArticle);
+        if (editingArticleId) {
+            await api.put(`/admin/articles/${editingArticleId}`, newArticle);
+            setEditingArticleId(null);
+        } else {
+            await api.post('/admin/articles', newArticle);
+        }
         setNewArticle({ article_category_id: '1', title_en: '', title_bn: '', content_en: '', content_bn: '', content_type: 'guide', status: 'published' });
         loadContent();
+    };
+
+    const startEditArticle = (a) => {
+        setEditingArticleId(a.id);
+        setNewArticle({
+            article_category_id: String(a.article_category_id || '1'),
+            title_en: a.title_en || '',
+            title_bn: a.title_bn || '',
+            content_en: a.content_en || '',
+            content_bn: a.content_bn || '',
+            content_type: a.content_type || 'guide',
+            status: a.status || 'published',
+        });
+    };
+
+    const deleteArticle = async (id) => {
+        if (!window.confirm('Delete this article?')) return;
+        await api.delete(`/admin/articles/${id}`);
+        loadContent();
+    };
+
+    const createCategory = async (e) => {
+        e.preventDefault();
+        await api.post('/admin/categories', newCategory);
+        setNewCategory({ name_en: '', name_bn: '', icon: 'shield-alert' });
+        loadContent();
+    };
+
+    const toggleCategory = async (cat) => {
+        await api.put(`/admin/categories/${cat.id}`, { is_active: !cat.is_active });
+        loadContent();
+    };
+
+    const bulkModerateReports = async (action) => {
+        if (selectedReportIds.length === 0) return;
+        await api.post('/admin/reports/bulk-moderate', { ids: selectedReportIds, action });
+        setSelectedReportIds([]);
+        loadReports();
+        loadOverview();
+    };
+
+    const exportReportsCsv = () => {
+        const headers = ['ID', 'Tracking ID', 'Title', 'Phone', 'District', 'Status', 'Loss BDT', 'Created At'];
+        const rows = reports.map((r) => [
+            r.id,
+            r.tracking_id || '',
+            `"${(r.title || '').replace(/"/g, '""')}"`,
+            r.phone_number || '',
+            r.district || '',
+            r.status || '',
+            r.loss_amount_bdt || 0,
+            r.created_at || '',
+        ]);
+        const csv = [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `scamcheck-reports-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    };
+
+    const clearSystemCache = async () => {
+        const res = await api.post('/admin/system/clear-cache');
+        setCacheMsg(res.data?.message || 'Cache cleared!');
+        setTimeout(() => setCacheMsg(''), 3000);
     };
 
     const navItems = [
         { id: 'overview', icon: BarChart3, label: 'Overview' },
         { id: 'reports', icon: FileText, label: 'Reports & Moderation', badge: overview?.stats?.pending_reports || 0 },
+        { id: 'all_reports', icon: ShieldAlert, label: 'All Reports' },
         { id: 'disputes', icon: Scale, label: 'Disputes & Comments', badge: overview?.stats?.pending_disputes || 0 },
         ...(user?.is_admin ? [
             { id: 'content', icon: BookOpen, label: 'Categories & News' },
@@ -210,17 +300,17 @@ export default function AdminDashboardPage() {
     ];
 
     return (
-        <div className="min-h-screen flex bg-slate-100">
+        <div className="min-h-screen flex bg-slate-50">
             {/* Mobile Sidebar Overlay */}
             {sidebarOpen && (
-                <div onClick={() => setSidebarOpen(false)} className="fixed inset-0 z-40 bg-slate-900/50 lg:hidden" />
+                <div onClick={() => setSidebarOpen(false)} className="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs lg:hidden" />
             )}
 
-            {/* Admin Sidebar (White Mode) */}
-            <aside className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white text-slate-800 border-r border-slate-200 flex flex-col justify-between transition-transform duration-200 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+            {/* Admin Sidebar (Modern White Mode) */}
+            <aside className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white text-slate-800 border-r border-slate-200/80 shadow-xs flex flex-col justify-between transition-transform duration-200 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
                 <div>
-                    <div className="h-16 px-5 flex items-center gap-3 border-b border-slate-200">
-                        <div className="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center shrink-0 shadow-xs">
+                    <div className="h-16 px-5 flex items-center gap-3 border-b border-slate-100">
+                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-600 to-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-teal-600/20">
                             <ShieldAlert className="w-5 h-5" />
                         </div>
                         <div>
@@ -237,7 +327,9 @@ export default function AdminDashboardPage() {
                                     key={tItem.id}
                                     onClick={() => { setTab(tItem.id); setSidebarOpen(false); }}
                                     className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between transition cursor-pointer ${
-                                        active ? 'bg-teal-50 text-teal-800 border border-teal-200' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                                        active
+                                            ? 'bg-gradient-to-r from-teal-50 to-emerald-50/60 text-teal-800 border border-teal-200/80 shadow-2xs'
+                                            : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent'
                                     }`}
                                 >
                                     <span className="inline-flex items-center gap-2.5">
@@ -290,90 +382,420 @@ export default function AdminDashboardPage() {
             {/* OVERVIEW TAB */}
             {tab === 'overview' && overview && (
                 <div className="space-y-6">
-                    <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 className="text-base font-bold text-slate-900">Dashboard Overview</h2>
+                            <p className="text-xs text-slate-500">Traffic, user growth & moderation summary</p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={clearSystemCache}
+                                className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer"
+                            >
+                                Clear Cache
+                            </button>
+                            {cacheMsg && <span className="text-xs text-emerald-700 font-semibold">{cacheMsg}</span>}
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
                         {[
-                            { label: 'Total Reports', val: overview.stats.total_reports },
-                            { label: 'Pending Review', val: overview.stats.pending_reports, highlight: 'text-amber-700' },
-                            { label: 'Approved Public', val: overview.stats.approved_public_reports, highlight: 'text-emerald-700' },
-                            { label: 'Disputed', val: overview.stats.disputed_reports, highlight: 'text-orange-700' },
-                            { label: 'Approval Rate', val: `${overview.stats.approval_rate}%` },
+                            { label: 'Today Visitor', val: overview.stats.today_visitors ?? 0, highlight: 'text-teal-700', bg: 'bg-teal-50 text-teal-600', Icon: Users },
+                            { label: 'Active User', val: overview.stats.active_users ?? 0, highlight: 'text-emerald-700', bg: 'bg-emerald-50 text-emerald-600', Icon: Users },
+                            { label: 'Inactive User', val: overview.stats.inactive_users ?? 0, highlight: 'text-rose-600', bg: 'bg-rose-50 text-rose-600', Icon: Lock },
+                            { label: 'Total Report', val: overview.stats.total_reports ?? 0, highlight: 'text-slate-900', bg: 'bg-slate-100 text-slate-700', Icon: FileText },
+                            { label: 'Pending Report', val: overview.stats.pending_reports ?? 0, highlight: 'text-amber-700', bg: 'bg-amber-50 text-amber-600', Icon: ShieldAlert },
+                            { label: 'Total Traffic', val: overview.stats.total_traffic ?? 0, highlight: 'text-indigo-700', bg: 'bg-indigo-50 text-indigo-600', Icon: BarChart3 },
                         ].map((s, i) => (
-                            <div key={i} className="bg-white rounded-xl border border-slate-200 p-4">
-                                <div className="text-xs text-slate-500">{s.label}</div>
-                                <div className={`text-2xl font-bold mt-1 ${s.highlight || 'text-slate-900'}`}>{s.val}</div>
+                            <div key={i} className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs hover:shadow-sm transition flex items-start justify-between gap-2">
+                                <div>
+                                    <div className="text-xs font-medium text-slate-500">{s.label}</div>
+                                    <div className={`text-2xl font-bold mt-1 tabular-nums ${s.highlight}`}>{s.val}</div>
+                                </div>
+                                <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${s.bg}`}>
+                                    <s.Icon className="w-4 h-4" />
+                                </div>
                             </div>
                         ))}
                     </div>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        <div className="bg-white rounded-2xl border border-slate-200 p-5">
-                            <h3 className="text-sm font-bold text-slate-900 mb-3">Reports by Category</h3>
-                            <div className="space-y-2 text-xs">
-                                {overview.by_category.map((c) => (
-                                    <div key={c.id} className="flex items-center justify-between py-1.5 border-b border-slate-100">
-                                        <span>{lang === 'bn' ? c.name_bn : c.name_en}</span>
-                                        <span className="font-bold text-slate-800">{c.reports_count}</span>
-                                    </div>
-                                ))}
+                    {/* User & Report Growth Graph */}
+                    <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h3 className="text-sm font-bold text-slate-900">User & Report Growth ({period})</h3>
+                                <p className="text-xs text-slate-500">New registered users vs submitted reports</p>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-4 text-xs font-medium">
+                                <div className="inline-flex bg-slate-100 border border-slate-200/80 rounded-xl p-0.5 text-xs font-semibold">
+                                    {[
+                                        { id: 'today', label: 'Today' },
+                                        { id: 'weekly', label: 'Weekly' },
+                                        { id: 'monthly', label: 'Monthly' },
+                                        { id: 'yearly', label: 'Yearly' },
+                                    ].map((p) => (
+                                        <button
+                                            key={p.id}
+                                            type="button"
+                                            onClick={() => { setPeriod(p.id); loadOverview(p.id); }}
+                                            className={`px-2.5 py-1 rounded-lg transition cursor-pointer ${
+                                                period === p.id ? 'bg-teal-700 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                                            }`}
+                                        >
+                                            {p.label}
+                                        </button>
+                                    ))}
+                                </div>
+                                <span className="inline-flex items-center gap-1.5 text-slate-700">
+                                    <span className="w-2.5 h-2.5 rounded-sm bg-teal-600" /> Users
+                                </span>
+                                <span className="inline-flex items-center gap-1.5 text-slate-700">
+                                    <span className="w-2.5 h-2.5 rounded-sm bg-indigo-500" /> Reports
+                                </span>
                             </div>
                         </div>
-                        <div className="bg-white rounded-2xl border border-slate-200 p-5">
-                            <h3 className="text-sm font-bold text-slate-900 mb-3">Recent System Activities</h3>
-                            <div className="space-y-2 text-xs">
-                                {overview.recent_activities.slice(0, 8).map((a) => (
-                                    <div key={a.id} className="flex items-center justify-between py-1.5 border-b border-slate-100">
-                                        <span className="font-mono text-slate-700">{a.action}</span>
-                                        <span className="text-slate-400">{new Date(a.created_at).toLocaleString()}</span>
+                        {(() => {
+                            const series = overview.user_growth || [];
+                            if (series.length === 0) {
+                                return <p className="text-xs text-slate-400 py-8 text-center">No growth data available.</p>;
+                            }
+                            const w = 700;
+                            const h = 190;
+                            const padX = 28;
+                            const padY = 20;
+                            const maxVal = Math.max(1, ...series.flatMap((d) => [d.users, d.reports]));
+                            const stepX = series.length > 1 ? (w - padX * 2) / (series.length - 1) : 0;
+
+                            const getPt = (val, idx) => {
+                                const x = padX + idx * stepX;
+                                const y = h - padY - ((val / maxVal) * (h - padY * 2));
+                                return [x, y];
+                            };
+
+                            const buildPath = (key) => series.map((d, i) => {
+                                const [x, y] = getPt(d[key], i);
+                                return `${i === 0 ? 'M' : 'L'} ${x} ${y}`;
+                            }).join(' ');
+
+                            const buildArea = (key) => {
+                                if (series.length === 0) return '';
+                                const line = buildPath(key);
+                                const [lastX] = getPt(series[series.length - 1][key], series.length - 1);
+                                const [firstX] = getPt(series[0][key], 0);
+                                return `${line} L ${lastX} ${h - padY} L ${firstX} ${h - padY} Z`;
+                            };
+
+                            return (
+                                <div className="w-full">
+                                    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="w-full h-48 overflow-visible">
+                                        <defs>
+                                            <linearGradient id="usersGrad" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0%" stopColor="#0d9488" stopOpacity="0.28" />
+                                                <stop offset="100%" stopColor="#0d9488" stopOpacity="0.0" />
+                                            </linearGradient>
+                                            <linearGradient id="reportsGrad" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0%" stopColor="#6366f1" stopOpacity="0.25" />
+                                                <stop offset="100%" stopColor="#6366f1" stopOpacity="0.0" />
+                                            </linearGradient>
+                                        </defs>
+                                        {[0, 0.25, 0.5, 0.75, 1].map((t, i) => {
+                                            const y = padY + t * (h - padY * 2);
+                                            return <line key={i} x1={padX} y1={y} x2={w - padX} y2={y} stroke="#f1f5f9" strokeWidth="1" vectorEffect="non-scaling-stroke" />;
+                                        })}
+                                        <path d={buildArea('reports')} fill="url(#reportsGrad)" />
+                                        <path d={buildArea('users')} fill="url(#usersGrad)" />
+                                        <path d={buildPath('reports')} fill="none" stroke="#6366f1" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                                        <path d={buildPath('users')} fill="none" stroke="#0d9488" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                                    </svg>
+                                    <div className="flex items-center justify-between px-4 pt-2 text-[11px] font-medium text-slate-500">
+                                        {series.map((d, i) => (
+                                            <div key={i} className="text-center">
+                                                <div>{d.label}</div>
+                                                <div className="text-[10px] text-slate-400">{d.users}u / {d.reports}r</div>
+                                            </div>
+                                        ))}
                                     </div>
-                                ))}
+                                </div>
+                            );
+                        })()}
+                    </div>
+
+                    {/* Top Districts & Top Repeat Offenders */}
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                            <div className="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 className="text-sm font-bold text-slate-900">Top Districts by Reports</h3>
+                                    <p className="text-xs text-slate-500">কোন জেলা থেকে সবচেয়ে বেশি রিপোর্ট আসছে</p>
+                                </div>
                             </div>
+                            {(() => {
+                                const districts = overview.by_district || [];
+                                const maxDistrict = Math.max(1, ...districts.map((d) => d.total || 0));
+                                if (districts.length === 0) {
+                                    return <p className="text-xs text-slate-400">No district data available yet.</p>;
+                                }
+                                return (
+                                    <div className="space-y-3">
+                                        {districts.map((d, idx) => (
+                                            <div key={idx} className="space-y-1">
+                                                <div className="flex items-center justify-between text-xs">
+                                                    <span className="font-semibold text-slate-800">{d.district}</span>
+                                                    <span className="font-bold text-teal-700">{d.total}</span>
+                                                </div>
+                                                <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                                    <div
+                                                        style={{ width: `${Math.max(4, Math.round((d.total / maxDistrict) * 100))}%` }}
+                                                        className="h-full rounded-full bg-gradient-to-r from-teal-600 to-emerald-500 transition-all"
+                                                    />
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                );
+                            })()}
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                            <h3 className="text-sm font-bold text-slate-900 mb-1">Reports by Category</h3>
+                            <p className="text-xs text-slate-500 mb-4">কোন ক্যাটাগরির রিপোর্ট সবচেয়ে বেশি আসছে</p>
+                            {(() => {
+                                const cats = overview.by_category || [];
+                                const maxCat = Math.max(1, ...cats.map((c) => c.reports_count || 0));
+                                if (cats.length === 0) {
+                                    return <p className="text-xs text-slate-400">No category data available yet.</p>;
+                                }
+                                return (
+                                    <div className="space-y-3 text-xs">
+                                        {cats.map((c) => (
+                                            <div key={c.id} className="space-y-1">
+                                                <div className="flex items-center justify-between">
+                                                    <span className="font-semibold text-slate-800">{lang === 'bn' ? c.name_bn : c.name_en}</span>
+                                                    <span className="font-bold text-indigo-700">{c.reports_count}</span>
+                                                </div>
+                                                <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                                    <div
+                                                        style={{ width: `${Math.max(4, Math.round((c.reports_count / maxCat) * 100))}%` }}
+                                                        className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-violet-500 transition-all"
+                                                    />
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                );
+                            })()}
                         </div>
                     </div>
                 </div>
             )}
 
             {/* REPORTS & MODERATION TAB */}
-            {tab === 'reports' && (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <div className="lg:col-span-1 space-y-3">
-                        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
-                            <option value="">All Statuses</option>
-                            <option value="pending_review">Pending Review</option>
-                            <option value="community_reported">Community Reported</option>
-                            <option value="under_review">Under Review</option>
-                            <option value="reviewed_evidence_available">Reviewed – Evidence Available</option>
-                            <option value="disputed">Disputed</option>
-                            <option value="rejected">Rejected</option>
-                        </select>
-                        <div className="space-y-2 max-h-[600px] overflow-y-auto">
-                            {reports.map((r) => (
-                                <button
-                                    key={r.id}
-                                    onClick={() => openReport(r.id)}
-                                    className={`w-full text-left p-3.5 rounded-xl border text-xs cursor-pointer ${
-                                        selectedReport?.id === r.id ? 'border-teal-600 bg-teal-50' : 'border-slate-200 bg-white hover:border-slate-300'
-                                    }`}
-                                >
-                                    <div className="flex items-center justify-between mb-1">
-                                        <span className="font-mono text-[11px] text-slate-400">{r.tracking_id}</span>
-                                        <StatusBadge status={r.status} />
-                                    </div>
-                                    <div className="font-bold text-slate-900 line-clamp-1">{r.title}</div>
-                                    <div className="text-slate-500 mt-0.5">{r.entity_name}</div>
-                                </button>
-                            ))}
+            {tab === 'reports' && (() => {
+                const q = reportSearch.trim().toLowerCase();
+                const filteredReports = reports.filter((r) =>
+                    !q ||
+                    (r.tracking_id || '').toLowerCase().includes(q) ||
+                    (r.title || '').toLowerCase().includes(q) ||
+                    (r.entity_name || '').toLowerCase().includes(q) ||
+                    (r.district || '').toLowerCase().includes(q)
+                );
+                const totalPages = Math.max(1, Math.ceil(filteredReports.length / perPage));
+                const safePage = Math.min(currentPage, totalPages);
+                const pagedReports = filteredReports.slice((safePage - 1) * perPage, safePage * perPage);
+
+                return (
+                <div className="space-y-6">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                            <div className="text-xs text-slate-500">Total Reports</div>
+                            <div className="text-2xl font-bold text-slate-900 mt-1">{reports.length}</div>
+                        </div>
+                        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                            <div className="text-xs text-slate-500">Pending Review</div>
+                            <div className="text-2xl font-bold text-amber-700 mt-1">{reports.filter((r) => r.status === 'pending_review').length}</div>
+                        </div>
+                        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                            <div className="text-xs text-slate-500">Approved / Public</div>
+                            <div className="text-2xl font-bold text-emerald-700 mt-1">{reports.filter((r) => r.is_public || ['reviewed_evidence_available', 'approved'].includes(r.status)).length}</div>
+                        </div>
+                        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                            <div className="text-xs text-slate-500">Disputed / Rejected</div>
+                            <div className="text-2xl font-bold text-rose-600 mt-1">{reports.filter((r) => ['disputed', 'rejected'].includes(r.status)).length}</div>
                         </div>
                     </div>
 
-                    <div className="lg:col-span-2">
-                        {selectedReport ? (
-                            <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 text-xs">
-                                <div className="flex items-start justify-between gap-2">
+                    <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[240px]">
+                                <input
+                                    type="text"
+                                    placeholder="Search tracking ID, title, entity, district..."
+                                    value={reportSearch}
+                                    onChange={(e) => { setReportSearch(e.target.value); setCurrentPage(1); }}
+                                    className="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:border-teal-600 outline-none"
+                                />
+                                <select
+                                    value={statusFilter}
+                                    onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
+                                    className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"
+                                >
+                                    <option value="">All Statuses</option>
+                                    <option value="pending_review">Pending Review</option>
+                                    <option value="community_reported">Community Reported</option>
+                                    <option value="under_review">Under Review</option>
+                                    <option value="reviewed_evidence_available">Reviewed – Evidence Available</option>
+                                    <option value="disputed">Disputed</option>
+                                    <option value="rejected">Rejected</option>
+                                </select>
+                                <select
+                                    value={perPage}
+                                    onChange={(e) => { setPerPage(Number(e.target.value)); setCurrentPage(1); }}
+                                    className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"
+                                >
+                                    <option value={10}>10 / page</option>
+                                    <option value={20}>20 / page</option>
+                                    <option value={50}>50 / page</option>
+                                </select>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2">
+                                {selectedReportIds.length > 0 && (
+                                    <>
+                                        <button type="button" onClick={() => bulkModerateReports('approve')} className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+                                            Approve ({selectedReportIds.length})
+                                        </button>
+                                        <button type="button" onClick={() => bulkModerateReports('reject')} className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer">
+                                            Reject ({selectedReportIds.length})
+                                        </button>
+                                    </>
+                                )}
+                                <button type="button" onClick={exportReportsCsv} className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">
+                                    Export CSV
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left text-xs">
+                                <thead>
+                                    <tr className="border-b border-slate-200 text-slate-500">
+                                        <th className="py-2.5 px-2 w-8">
+                                            <input
+                                                type="checkbox"
+                                                checked={pagedReports.length > 0 && pagedReports.every((r) => selectedReportIds.includes(r.id))}
+                                                onChange={(e) => {
+                                                    if (e.target.checked) {
+                                                        setSelectedReportIds([...new Set([...selectedReportIds, ...pagedReports.map((r) => r.id)])]);
+                                                    } else {
+                                                        const pageIds = new Set(pagedReports.map((r) => r.id));
+                                                        setSelectedReportIds(selectedReportIds.filter((id) => !pageIds.has(id)));
+                                                    }
+                                                }}
+                                            />
+                                        </th>
+                                        <th className="py-2.5 px-2">Tracking ID</th>
+                                        <th className="py-2.5 px-2">Title & Entity</th>
+                                        <th className="py-2.5 px-2">District</th>
+                                        <th className="py-2.5 px-2">Loss (BDT)</th>
+                                        <th className="py-2.5 px-2">Status</th>
+                                        <th className="py-2.5 px-2 text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {pagedReports.length === 0 ? (
+                                        <tr>
+                                            <td colSpan={7} className="py-8 text-center text-slate-400">No reports found.</td>
+                                        </tr>
+                                    ) : (
+                                        pagedReports.map((r) => (
+                                            <tr key={r.id} className={`border-b border-slate-100 hover:bg-slate-50/80 transition ${selectedReport?.id === r.id ? 'bg-teal-50/40' : ''}`}>
+                                                <td className="py-3 px-2">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={selectedReportIds.includes(r.id)}
+                                                        onChange={(e) => {
+                                                            if (e.target.checked) setSelectedReportIds([...selectedReportIds, r.id]);
+                                                            else setSelectedReportIds(selectedReportIds.filter((id) => id !== r.id));
+                                                        }}
+                                                    />
+                                                </td>
+                                                <td className="py-3 px-2 font-mono text-slate-500 whitespace-nowrap">{r.tracking_id}</td>
+                                                <td className="py-3 px-2">
+                                                    <div className="font-semibold text-slate-900 line-clamp-1">{r.title}</div>
+                                                    <div className="text-slate-500 text-[11px]">{r.entity_name}</div>
+                                                </td>
+                                                <td className="py-3 px-2 text-slate-600">{r.district || '—'}</td>
+                                                <td className="py-3 px-2 font-semibold text-slate-800">৳{(r.loss_amount_bdt || 0).toLocaleString()}</td>
+                                                <td className="py-3 px-2"><StatusBadge status={r.status} /></td>
+                                                <td className="py-3 px-2 text-right">
+                                                    <div className="inline-flex items-center gap-1.5">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => openReport(r.id)}
+                                                            className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700 font-semibold cursor-pointer"
+                                                        >
+                                                            Details
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => openReport(r.id)}
+                                                            className="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold cursor-pointer"
+                                                        >
+                                                            Review
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div className="flex items-center justify-between pt-2 text-xs text-slate-500">
+                            <span>Showing {pagedReports.length} of {filteredReports.length} reports</span>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    disabled={safePage <= 1}
+                                    onClick={() => setCurrentPage(safePage - 1)}
+                                    className="px-3 py-1 rounded-lg border border-slate-200 disabled:opacity-40 hover:bg-slate-50 cursor-pointer"
+                                >
+                                    Prev
+                                </button>
+                                <span className="font-semibold text-slate-700">Page {safePage} / {totalPages}</span>
+                                <button
+                                    type="button"
+                                    disabled={safePage >= totalPages}
+                                    onClick={() => setCurrentPage(safePage + 1)}
+                                    className="px-3 py-1 rounded-lg border border-slate-200 disabled:opacity-40 hover:bg-slate-50 cursor-pointer"
+                                >
+                                    Next
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {selectedReport && (
+                        <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/40 backdrop-blur-xs">
+                            <div className="w-full max-w-2xl bg-white h-full overflow-y-auto shadow-2xl p-6 space-y-4 text-xs">
+                                <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
                                     <div>
                                         <div className="font-mono text-slate-400">{selectedReport.tracking_id}</div>
                                         <h2 className="text-lg font-bold text-slate-900">{selectedReport.title}</h2>
                                     </div>
-                                    <StatusBadge status={selectedReport.status} />
+                                    <div className="flex items-center gap-2">
+                                        <StatusBadge status={selectedReport.status} />
+                                        <button
+                                            type="button"
+                                            onClick={() => setSelectedReport(null)}
+                                            className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer"
+                                        >
+                                            ✕ Close
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl">
@@ -431,14 +853,70 @@ export default function AdminDashboardPage() {
                                     </div>
                                 </div>
                             </div>
-                        ) : (
-                            <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center text-xs text-slate-500">
-                                Select a report from the list to review details and moderate.
-                            </div>
-                        )}
-                    </div>
+                        </div>
+                    )}
                 </div>
-            )}
+                );
+            })()}
+
+            {/* ALL APPROVED REPORTS TAB */}
+            {tab === 'all_reports' && (() => {
+                const approvedList = reports.filter((r) => r.is_public || ['reviewed_evidence_available', 'approved', 'community_reported'].includes(r.status));
+                return (
+                    <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <h2 className="text-base font-bold text-slate-900">All Approved Reports</h2>
+                                <p className="text-xs text-slate-500">সকল অনুমোদিত ও পাবলিক রিপোর্টের তালিকা ({approvedList.length})</p>
+                            </div>
+                            <button type="button" onClick={exportReportsCsv} className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">
+                                Export CSV
+                            </button>
+                        </div>
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left text-xs">
+                                <thead>
+                                    <tr className="border-b border-slate-200 text-slate-500">
+                                        <th className="py-2.5 px-2">Tracking ID</th>
+                                        <th className="py-2.5 px-2">Title & Entity</th>
+                                        <th className="py-2.5 px-2">District</th>
+                                        <th className="py-2.5 px-2">Loss (BDT)</th>
+                                        <th className="py-2.5 px-2">Status</th>
+                                        <th className="py-2.5 px-2 text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {approvedList.length === 0 ? (
+                                        <tr><td colSpan={6} className="py-8 text-center text-slate-400">No approved reports found.</td></tr>
+                                    ) : (
+                                        approvedList.map((r) => (
+                                            <tr key={r.id} className="border-b border-slate-100 hover:bg-slate-50/80">
+                                                <td className="py-3 px-2 font-mono text-slate-500">{r.tracking_id}</td>
+                                                <td className="py-3 px-2">
+                                                    <div className="font-semibold text-slate-900">{r.title}</div>
+                                                    <div className="text-slate-500 text-[11px]">{r.entity_name}</div>
+                                                </td>
+                                                <td className="py-3 px-2 text-slate-600">{r.district || '—'}</td>
+                                                <td className="py-3 px-2 font-semibold text-slate-800">৳{(r.loss_amount_bdt || 0).toLocaleString()}</td>
+                                                <td className="py-3 px-2"><StatusBadge status={r.status} /></td>
+                                                <td className="py-3 px-2 text-right">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => { openReport(r.id); setTab('reports'); }}
+                                                        className="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold cursor-pointer"
+                                                    >
+                                                        View
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                );
+            })()}
 
             {/* DISPUTES & COMMENTS TAB */}
             {tab === 'disputes' && disputesData && (
@@ -498,62 +976,297 @@ export default function AdminDashboardPage() {
 
             {/* CONTENT TAB */}
             {tab === 'content' && (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 text-xs">
-                    <form onSubmit={createArticle} className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
-                        <h3 className="text-sm font-bold text-slate-900">Publish Awareness Article</h3>
-                        <select value={newArticle.article_category_id} onChange={(e) => setNewArticle({ ...newArticle, article_category_id: e.target.value })} className="w-full px-3 py-2 border border-slate-200 rounded-lg">
-                            {articleCategories.map((ac) => <option key={ac.id} value={ac.id}>{ac.name_en} / {ac.name_bn}</option>)}
-                        </select>
-                        <input required placeholder="Title (English)" value={newArticle.title_en} onChange={(e) => setNewArticle({ ...newArticle, title_en: e.target.value })} className="w-full px-3 py-2 border border-slate-200 rounded-lg" />
-                        <input required placeholder="Title (Bangla)" value={newArticle.title_bn} onChange={(e) => setNewArticle({ ...newArticle, title_bn: e.target.value })} className="w-full px-3 py-2 border border-slate-200 rounded-lg" />
-                        <textarea required rows={3} placeholder="Content (English)" value={newArticle.content_en} onChange={(e) => setNewArticle({ ...newArticle, content_en: e.target.value })} className="w-full px-3 py-2 border border-slate-200 rounded-lg" />
-                        <textarea required rows={3} placeholder="Content (Bangla)" value={newArticle.content_bn} onChange={(e) => setNewArticle({ ...newArticle, content_bn: e.target.value })} className="w-full px-3 py-2 border border-slate-200 rounded-lg" />
-                        <button type="submit" className="px-4 py-2 rounded-lg bg-teal-700 text-white font-semibold cursor-pointer">Publish Article</button>
-                    </form>
-
-                    <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-2">
-                        <h3 className="text-sm font-bold text-slate-900 mb-2">Categories ({categories.length}) & Articles ({articles.length})</h3>
-                        {articles.map((a) => (
-                            <div key={a.id} className="p-2.5 border border-slate-100 rounded-lg flex justify-between">
-                                <span className="font-semibold">{a.title_en}</span>
-                                <span className="uppercase text-teal-700">{a.status}</span>
+                <div className="space-y-6 text-xs">
+                    {/* Top Districts & Top Repeat Offenders */}
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                            <div className="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 className="text-sm font-bold text-slate-900">Top Districts by Reports</h3>
+                                    <p className="text-xs text-slate-500">কোন জেলা থেকে সবচেয়ে বেশি রিপোর্ট আসছে</p>
+                                </div>
                             </div>
-                        ))}
+                            {(() => {
+                                const districts = overview.by_district || [];
+                                const maxDistrict = Math.max(1, ...districts.map((d) => d.total || 0));
+                                if (districts.length === 0) {
+                                    return <p className="text-xs text-slate-400">No district data available yet.</p>;
+                                }
+                                return (
+                                    <div className="space-y-3">
+                                        {districts.map((d, idx) => (
+                                            <div key={idx} className="space-y-1">
+                                                <div className="flex items-center justify-between text-xs">
+                                                    <span className="font-semibold text-slate-800">{d.district}</span>
+                                                    <span className="font-bold text-teal-700">{d.total}</span>
+                                                </div>
+                                                <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                                    <div
+                                                        style={{ width: `${Math.max(4, Math.round((d.total / maxDistrict) * 100))}%` }}
+                                                        className="h-full rounded-full bg-gradient-to-r from-teal-600 to-emerald-500 transition-all"
+                                                    />
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                );
+                            })()}
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <form onSubmit={createArticle} className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                            <div className="flex items-center justify-between">
+                                <h3 className="text-sm font-bold text-slate-900">
+                                    {editingArticleId ? 'Edit Awareness Article' : 'Publish Awareness Article'}
+                                </h3>
+                                {editingArticleId && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setEditingArticleId(null);
+                                            setNewArticle({ article_category_id: '1', title_en: '', title_bn: '', content_en: '', content_bn: '', content_type: 'guide', status: 'published' });
+                                        }}
+                                        className="text-slate-500 hover:text-slate-800 underline cursor-pointer"
+                                    >
+                                        Cancel Edit
+                                    </button>
+                                )}
+                            </div>
+                            <div className="grid grid-cols-2 gap-2">
+                                <select value={newArticle.article_category_id} onChange={(e) => setNewArticle({ ...newArticle, article_category_id: e.target.value })} className="w-full px-3 py-2 border border-slate-200 rounded-lg">
+                                    {articleCategories.map((ac) => <option key={ac.id} value={ac.id}>{ac.name_en} / {ac.name_bn}</option>)}
+                                </select>
+                                <select value={newArticle.status} onChange={(e) => setNewArticle({ ...newArticle, status: e.target.value })} className="w-full px-3 py-2 border border-slate-200 rounded-lg">
+                                    <option value="published">Published</option>
+                                    <option value="draft">Draft</option>
+                                </select>
+                            </div>
+                            <input required placeholder="Title (English)" value={newArticle.title_en} onChange={(e) => setNewArticle({ ...newArticle, title_en: e.target.value })} className="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+                            <input required placeholder="Title (Bangla)" value={newArticle.title_bn} onChange={(e) => setNewArticle({ ...newArticle, title_bn: e.target.value })} className="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+                            <textarea required rows={3} placeholder="Content (English)" value={newArticle.content_en} onChange={(e) => setNewArticle({ ...newArticle, content_en: e.target.value })} className="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+                            <textarea required rows={3} placeholder="Content (Bangla)" value={newArticle.content_bn} onChange={(e) => setNewArticle({ ...newArticle, content_bn: e.target.value })} className="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+                            <button type="submit" className="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold cursor-pointer">
+                                {editingArticleId ? 'Update Article' : 'Publish Article'}
+                            </button>
+                        </form>
+
+                        <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-2.5">
+                            <h3 className="text-sm font-bold text-slate-900 mb-2">Articles ({articles.length})</h3>
+                            <div className="max-h-96 overflow-y-auto space-y-2 pr-1">
+                                {articles.map((a) => (
+                                    <div key={a.id} className="p-3 border border-slate-100 rounded-xl flex items-center justify-between gap-3">
+                                        <div className="min-w-0">
+                                            <div className="font-semibold text-slate-900 truncate">{a.title_en}</div>
+                                            <div className="text-slate-500 truncate">{a.title_bn}</div>
+                                        </div>
+                                        <div className="flex items-center gap-2 shrink-0">
+                                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${a.status === 'published' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>{a.status}</span>
+                                            <button type="button" onClick={() => startEditArticle(a)} className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium cursor-pointer">Edit</button>
+                                            <button type="button" onClick={() => deleteArticle(a.id)} className="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 font-medium cursor-pointer">Delete</button>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Top Districts & Top Repeat Offenders */}
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                            <div className="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 className="text-sm font-bold text-slate-900">Top Districts by Reports</h3>
+                                    <p className="text-xs text-slate-500">কোন জেলা থেকে সবচেয়ে বেশি রিপোর্ট আসছে</p>
+                                </div>
+                            </div>
+                            {(() => {
+                                const districts = overview.by_district || [];
+                                const maxDistrict = Math.max(1, ...districts.map((d) => d.total || 0));
+                                if (districts.length === 0) {
+                                    return <p className="text-xs text-slate-400">No district data available yet.</p>;
+                                }
+                                return (
+                                    <div className="space-y-3">
+                                        {districts.map((d, idx) => (
+                                            <div key={idx} className="space-y-1">
+                                                <div className="flex items-center justify-between text-xs">
+                                                    <span className="font-semibold text-slate-800">{d.district}</span>
+                                                    <span className="font-bold text-teal-700">{d.total}</span>
+                                                </div>
+                                                <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                                    <div
+                                                        style={{ width: `${Math.max(4, Math.round((d.total / maxDistrict) * 100))}%` }}
+                                                        className="h-full rounded-full bg-gradient-to-r from-teal-600 to-emerald-500 transition-all"
+                                                    />
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                );
+                            })()}
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <form onSubmit={createCategory} className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                            <h3 className="text-sm font-bold text-slate-900">Add Scam Category</h3>
+                            <input required placeholder="Category Name (English)" value={newCategory.name_en} onChange={(e) => setNewCategory({ ...newCategory, name_en: e.target.value })} className="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+                            <input required placeholder="Category Name (Bangla)" value={newCategory.name_bn} onChange={(e) => setNewCategory({ ...newCategory, name_bn: e.target.value })} className="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+                            <input placeholder="Icon name (e.g. shield-alert)" value={newCategory.icon} onChange={(e) => setNewCategory({ ...newCategory, icon: e.target.value })} className="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+                            <button type="submit" className="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold cursor-pointer">Add Category</button>
+                        </form>
+
+                        <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-2.5">
+                            <h3 className="text-sm font-bold text-slate-900 mb-2">Scam Categories ({categories.length})</h3>
+                            <div className="max-h-72 overflow-y-auto space-y-2 pr-1">
+                                {categories.map((c) => (
+                                    <div key={c.id} className="p-2.5 border border-slate-100 rounded-xl flex items-center justify-between gap-2">
+                                        <div>
+                                            <span className="font-semibold text-slate-900">{c.name_en}</span>
+                                            <span className="text-slate-500 ml-2">({c.name_bn})</span>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => toggleCategory(c)}
+                                            className={`px-2.5 py-1 rounded-lg font-medium cursor-pointer ${c.is_active ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                                        >
+                                            {c.is_active ? 'Active' : 'Inactive'}
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
                     </div>
                 </div>
             )}
 
             {/* USERS TAB */}
-            {tab === 'users' && (
-                <div className="bg-white rounded-2xl border border-slate-200 p-5 overflow-x-auto text-xs">
-                    <table className="w-full text-left">
-                        <thead>
-                            <tr className="border-b border-slate-200 text-slate-500">
-                                <th className="py-2">Name</th>
-                                <th>Email</th>
-                                <th>Roles</th>
-                                <th>Status</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {usersData.map((u) => (
-                                <tr key={u.id} className="border-b border-slate-100">
-                                    <td className="py-2.5 font-semibold">{u.name}</td>
-                                    <td>{u.email}</td>
-                                    <td>{u.roles?.map((r) => r.name).join(', ')}</td>
-                                    <td>{u.is_active ? 'Active' : 'Suspended'}</td>
-                                    <td>
-                                        <button onClick={() => toggleUser(u.id)} className="px-2.5 py-1 rounded border border-slate-200 hover:bg-slate-50 cursor-pointer">
-                                            {u.is_active ? 'Suspend' : 'Activate'}
-                                        </button>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+            {tab === 'users' && (() => {
+                const totalUsers = usersData.length;
+                const activeUsers = usersData.filter((u) => u.is_active).length;
+                const suspendedUsers = totalUsers - activeUsers;
+                const uq = userSearch.trim().toLowerCase();
+                const filteredUsers = usersData.filter((u) => {
+                    const matchQ = !uq || (u.name || '').toLowerCase().includes(uq) || (u.email || '').toLowerCase().includes(uq);
+                    const matchStatus = !userStatusFilter || (userStatusFilter === 'active' ? u.is_active : !u.is_active);
+                    return matchQ && matchStatus;
+                });
+                const totalUserPages = Math.max(1, Math.ceil(filteredUsers.length / userPerPage));
+                const safeUserPage = Math.min(userPage, totalUserPages);
+                const pagedUsers = filteredUsers.slice((safeUserPage - 1) * userPerPage, safeUserPage * userPerPage);
+
+                return (
+                <div className="space-y-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                            <div className="text-xs text-slate-500">Total User</div>
+                            <div className="text-2xl font-bold text-slate-900 mt-1">{totalUsers}</div>
+                        </div>
+                        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                            <div className="text-xs text-slate-500">Active User</div>
+                            <div className="text-2xl font-bold text-emerald-700 mt-1">{activeUsers}</div>
+                        </div>
+                        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                            <div className="text-xs text-slate-500">Suspend User</div>
+                            <div className="text-2xl font-bold text-rose-600 mt-1">{suspendedUsers}</div>
+                        </div>
+                    </div>
+
+                    <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4 text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex flex-wrap items-center gap-2.5">
+                                <input
+                                    type="text"
+                                    placeholder="Search name or email..."
+                                    value={userSearch}
+                                    onChange={(e) => { setUserSearch(e.target.value); setUserPage(1); }}
+                                    className="w-full sm:w-60 px-3.5 py-2 rounded-xl border border-slate-200 focus:border-teal-600 outline-none"
+                                />
+                                <select
+                                    value={userStatusFilter}
+                                    onChange={(e) => { setUserStatusFilter(e.target.value); setUserPage(1); }}
+                                    className="px-3 py-2 rounded-xl border border-slate-200 bg-white"
+                                >
+                                    <option value="">All Statuses</option>
+                                    <option value="active">Active</option>
+                                    <option value="suspended">Suspended</option>
+                                </select>
+                                <select
+                                    value={userPerPage}
+                                    onChange={(e) => { setUserPerPage(Number(e.target.value)); setUserPage(1); }}
+                                    className="px-3 py-2 rounded-xl border border-slate-200 bg-white"
+                                >
+                                    <option value={10}>10 / page</option>
+                                    <option value={20}>20 / page</option>
+                                    <option value={50}>50 / page</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left">
+                                <thead>
+                                    <tr className="border-b border-slate-200 text-slate-500">
+                                        <th className="py-2.5 px-2">Name</th>
+                                        <th className="py-2.5 px-2">Email</th>
+                                        <th className="py-2.5 px-2">Roles</th>
+                                        <th className="py-2.5 px-2">Status</th>
+                                        <th className="py-2.5 px-2 text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {pagedUsers.length === 0 ? (
+                                        <tr><td colSpan={5} className="py-8 text-center text-slate-400">No users found.</td></tr>
+                                    ) : (
+                                        pagedUsers.map((u) => (
+                                            <tr key={u.id} className="border-b border-slate-100 hover:bg-slate-50/80">
+                                                <td className="py-3 px-2 font-semibold text-slate-900">{u.name}</td>
+                                                <td className="py-3 px-2 text-slate-600">{u.email}</td>
+                                                <td className="py-3 px-2">{u.roles?.map((r) => r.name).join(', ')}</td>
+                                                <td className="py-3 px-2">
+                                                    <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${u.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>
+                                                        {u.is_active ? 'Active' : 'Suspended'}
+                                                    </span>
+                                                </td>
+                                                <td className="py-3 px-2 text-right">
+                                                    <button onClick={() => toggleUser(u.id)} className="px-3 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 font-semibold cursor-pointer">
+                                                        {u.is_active ? 'Suspend' : 'Activate'}
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div className="flex items-center justify-between pt-2 text-slate-500">
+                            <span>Showing {pagedUsers.length} of {filteredUsers.length} users</span>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    disabled={safeUserPage <= 1}
+                                    onClick={() => setUserPage(safeUserPage - 1)}
+                                    className="px-3 py-1 rounded-lg border border-slate-200 disabled:opacity-40 hover:bg-slate-50 cursor-pointer"
+                                >
+                                    Prev
+                                </button>
+                                <span className="font-semibold text-slate-700">Page {safeUserPage} / {totalUserPages}</span>
+                                <button
+                                    type="button"
+                                    disabled={safeUserPage >= totalUserPages}
+                                    onClick={() => setUserPage(safeUserPage + 1)}
+                                    className="px-3 py-1 rounded-lg border border-slate-200 disabled:opacity-40 hover:bg-slate-50 cursor-pointer"
+                                >
+                                    Next
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            )}
+                );
+            })()}
 
             {/* SITE SETTINGS TAB */}
             {tab === 'settings' && (

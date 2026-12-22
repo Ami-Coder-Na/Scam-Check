@@ -9,6 +9,7 @@ use App\Services\AuditLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
@@ -56,14 +57,26 @@ class AuthController extends Controller
         ]);
 
         $id = trim((string) ($validated['identifier'] ?? $validated['email'] ?? ''));
+        $throttleKey = 'login:'.$request->ip().':'.strtolower($id);
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+            return response()->json([
+                'message' => "Too many failed login attempts. Please try again in {$seconds} seconds.",
+            ], 429);
+        }
+
         $user = filter_var($id, FILTER_VALIDATE_EMAIL)
             ? User::where('email', strtolower($id))->first()
             : User::where('phone', $id)->orWhere('phone', '+88'.$id)->first();
 
         if (!$user || !Hash::check($validated['password'], $user->password)) {
+            RateLimiter::hit($throttleKey, 900);
             AuditLogger::log('user.login_failed', null, null, ['identifier' => $id], null, $request);
             return response()->json(['message' => 'Invalid credentials.'], 422);
         }
+
+        RateLimiter::clear($throttleKey);
 
         if (!$user->is_active) {
             return response()->json(['message' => 'Your account has been suspended. Please contact support.'], 403);
