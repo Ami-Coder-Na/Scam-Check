@@ -8,6 +8,7 @@ import {
 import api from '../lib/api';
 import { useLang } from '../context/LanguageContext';
 import StatusBadge from '../components/StatusBadge';
+import BangladeshMapSection from '../components/BangladeshMapSection';
 
 const ICON_MAP = {
     'shopping-cart': ShoppingCart,
@@ -183,6 +184,9 @@ export default function HomePage() {
                     ))}
                 </div>
             </section>
+
+            {/* Interactive Bangladesh Map */}
+            <BangladeshMapSection districtStats={data?.district_stats || []} />
 
             {/* Popular Scam Categories */}
             <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mt-14">

@@ -76,6 +76,13 @@ class HomeController extends Controller
             'total_categories' => Category::where('is_active', true)->count(),
         ];
 
+        $districtStats = Report::published()
+            ->selectRaw('district, count(*) as total')
+            ->whereNotNull('district')
+            ->groupBy('district')
+            ->orderByDesc('total')
+            ->get();
+
         return response()->json([
             'recent_reports' => $recentReports,
             'recently_reviewed' => $recentlyReviewed,
@@ -83,6 +90,7 @@ class HomeController extends Controller
             'most_searched_entities' => $mostSearchedEntities,
             'latest_articles' => $latestArticles,
             'stats' => $stats,
+            'district_stats' => $districtStats,
         ]);
     }
 }
