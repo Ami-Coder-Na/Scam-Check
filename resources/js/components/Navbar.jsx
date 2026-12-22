@@ -36,7 +36,6 @@ export default function Navbar() {
                 <nav className="hidden lg:flex items-center gap-6">
                     <NavLink to="/" end className={navLinkClass}>{t('nav_home')}</NavLink>
                     <NavLink to="/search" className={navLinkClass}>{t('nav_reports')}</NavLink>
-                    <NavLink to="/report" className={navLinkClass}>{t('nav_submit')}</NavLink>
                     <NavLink to="/categories" className={navLinkClass}>{t('nav_categories')}</NavLink>
                     <NavLink to="/blog" className={navLinkClass}>{t('nav_blog')}</NavLink>
                     <NavLink to="/blog?type=alert" className={navLinkClass}>{t('nav_news')}</NavLink>
@@ -104,7 +103,6 @@ export default function Navbar() {
                 <div className="lg:hidden bg-white border-t border-slate-200 px-4 py-4 space-y-2">
                     <Link to="/" onClick={() => setOpen(false)} className="block py-2 text-sm font-medium text-slate-700">{t('nav_home')}</Link>
                     <Link to="/search" onClick={() => setOpen(false)} className="block py-2 text-sm font-medium text-slate-700">{t('nav_reports')}</Link>
-                    <Link to="/report" onClick={() => setOpen(false)} className="block py-2 text-sm font-medium text-teal-700 font-semibold">{t('nav_submit')}</Link>
                     <Link to="/categories" onClick={() => setOpen(false)} className="block py-2 text-sm font-medium text-slate-700">{t('nav_categories')}</Link>
                     <Link to="/blog" onClick={() => setOpen(false)} className="block py-2 text-sm font-medium text-slate-700">{t('nav_blog')}</Link>
                     <Link to="/blog?type=alert" onClick={() => setOpen(false)} className="block py-2 text-sm font-medium text-slate-700">{t('nav_news')}</Link>
