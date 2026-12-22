@@ -7,6 +7,7 @@ import Navbar from './components/Navbar';
 import NoticeTicker from './components/NoticeTicker';
 import Footer from './components/Footer';
 import ScrollToTopButton from './components/ScrollToTopButton';
+import MobileBottomNav from './components/MobileBottomNav';
 import HomePage from './pages/HomePage';
 import SearchPage from './pages/SearchPage';
 import ReportDetailPage from './pages/ReportDetailPage';
@@ -25,7 +26,7 @@ function App() {
         <LanguageProvider>
             <AuthProvider>
                 <BrowserRouter>
-                    <div className="min-h-screen flex flex-col bg-slate-50">
+                    <div className="min-h-screen flex flex-col bg-slate-50 pb-16 lg:pb-0">
                         <Navbar />
                         <NoticeTicker />
                         <main className="flex-1">
@@ -50,6 +51,7 @@ function App() {
                         </main>
                         <Footer />
                         <ScrollToTopButton />
+                        <MobileBottomNav />
                     </div>
                 </BrowserRouter>
             </AuthProvider>
