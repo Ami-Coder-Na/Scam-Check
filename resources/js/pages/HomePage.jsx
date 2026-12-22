@@ -368,6 +368,46 @@ export default function HomePage() {
                 </div>
             </section>
 
+            {/* Scam News Section (Right Before FAQ) */}
+            {(data?.latest_articles || []).length > 0 && (
+                <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mt-14">
+                    <div className="flex items-center justify-between mb-5">
+                        <h2 className="text-xl font-bold text-slate-900 border-l-4 border-rose-600 pl-3">
+                            {lang === 'bn' ? 'সংবাদ ও সাম্প্রতিক সতর্কতা' : 'Scam News & Alerts'}
+                        </h2>
+                        <Link to="/news" className="text-xs font-semibold text-teal-700 hover:text-teal-900 inline-flex items-center gap-1 group">
+                            {lang === 'bn' ? 'সব সংবাদ দেখুন' : 'View All News'} <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                        </Link>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        {(data?.latest_articles || []).map((news) => (
+                            <Link
+                                key={`news-${news.id}`}
+                                to={`/blog/${news.slug}`}
+                                className="bg-white rounded-2xl border border-slate-200 p-5 hover:border-rose-300 hover-lift flex flex-col justify-between"
+                            >
+                                <div>
+                                    <div className="flex items-center justify-between gap-2 mb-3">
+                                        <span className="px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-bold uppercase">
+                                            {lang === 'bn' ? 'সংবাদ' : 'NEWS'}
+                                        </span>
+                                        <span className="text-[11px] text-slate-500 font-medium">
+                                            {new Date(news.published_at).toLocaleDateString()}
+                                        </span>
+                                    </div>
+                                    <h3 className="text-sm font-bold text-slate-900 line-clamp-2 mb-2 leading-snug">
+                                        {lang === 'bn' ? news.title_bn : news.title_en}
+                                    </h3>
+                                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                                        {lang === 'bn' ? news.excerpt_bn : news.excerpt_en}
+                                    </p>
+                                </div>
+                            </Link>
+                        ))}
+                    </div>
+                </section>
+            )}
+
             {/* FAQ Section (Right Before Footer) */}
             <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mt-14">
                 <div className="flex items-center justify-between mb-5">
