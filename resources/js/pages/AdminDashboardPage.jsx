@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-    BarChart3, FileText, Scale, Users, BookOpen, ShieldAlert, Check, X, Eye, Link2, Lock, Settings, LogOut, ExternalLink
+    BarChart3, FileText, Scale, Users, BookOpen, ShieldAlert, Check, X, Eye, Link2, Lock, Settings, LogOut, ExternalLink, Menu
 } from 'lucide-react';
 import api from '../lib/api';
 import { useAuth } from '../context/AuthContext';
@@ -18,6 +18,7 @@ export default function AdminDashboardPage() {
     const [loginLoading, setLoginLoading] = useState(false);
 
     const [tab, setTab] = useState('overview');
+    const [sidebarOpen, setSidebarOpen] = useState(false);
     const [overview, setOverview] = useState(null);
     const [reports, setReports] = useState([]);
     const [statusFilter, setStatusFilter] = useState('');
@@ -196,51 +197,95 @@ export default function AdminDashboardPage() {
         loadContent();
     };
 
+    const navItems = [
+        { id: 'overview', icon: BarChart3, label: 'Overview' },
+        { id: 'reports', icon: FileText, label: 'Reports & Moderation', badge: overview?.stats?.pending_reports || 0 },
+        { id: 'disputes', icon: Scale, label: 'Disputes & Comments', badge: overview?.stats?.pending_disputes || 0 },
+        ...(user?.is_admin ? [
+            { id: 'content', icon: BookOpen, label: 'Categories & News' },
+            { id: 'users', icon: Users, label: 'Users' },
+            { id: 'settings', icon: Settings, label: 'Site Settings' },
+            { id: 'logs', icon: Lock, label: 'Audit Logs' },
+        ] : []),
+    ];
+
     return (
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+        <div className="min-h-screen flex bg-slate-100">
+            {/* Mobile Sidebar Overlay */}
+            {sidebarOpen && (
+                <div onClick={() => setSidebarOpen(false)} className="fixed inset-0 z-40 bg-slate-900/50 lg:hidden" />
+            )}
+
+            {/* Admin Sidebar */}
+            <aside className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-[#072538] text-slate-200 flex flex-col justify-between transition-transform duration-200 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
                 <div>
-                    <h1 className="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2">
-                        <ShieldAlert className="w-6 h-6 text-teal-700" />
-                        {lang === 'bn' ? 'অ্যাডমিন ও মডারেশন ড্যাশবোর্ড' : 'Admin & Moderation Control Panel'}
-                    </h1>
-                    <p className="text-xs text-slate-500">{user?.name} • Role: {user?.roles?.join(', ')}</p>
+                    <div className="h-16 px-5 flex items-center gap-3 border-b border-white/10">
+                        <div className="w-9 h-9 rounded-xl bg-teal-500 text-slate-950 flex items-center justify-center shrink-0">
+                            <ShieldAlert className="w-5 h-5" />
+                        </div>
+                        <div>
+                            <div className="text-sm font-bold text-white leading-tight">ScamCheck BD</div>
+                            <div className="text-[10px] text-teal-300 font-semibold uppercase tracking-wider">Admin Portal</div>
+                        </div>
+                    </div>
+
+                    <nav className="p-3 space-y-1">
+                        {navItems.map((tItem) => {
+                            const active = tab === tItem.id;
+                            return (
+                                <button
+                                    key={tItem.id}
+                                    onClick={() => { setTab(tItem.id); setSidebarOpen(false); }}
+                                    className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between transition cursor-pointer ${
+                                        active ? 'bg-teal-600 text-white shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                                    }`}
+                                >
+                                    <span className="inline-flex items-center gap-2.5">
+                                        <tItem.icon className="w-4 h-4" />
+                                        {tItem.label}
+                                    </span>
+                                    {tItem.badge > 0 && (
+                                        <span className="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold">
+                                            {tItem.badge}
+                                        </span>
+                                    )}
+                                </button>
+                            );
+                        })}
+                    </nav>
                 </div>
-                <div className="flex items-center gap-2">
-                    <Link to="/" className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1.5">
-                        <ExternalLink className="w-3.5 h-3.5" /> Public Site
+
+                <div className="p-4 border-t border-white/10 space-y-2 text-xs">
+                    <div className="px-2 py-1">
+                        <div className="font-bold text-white truncate">{user?.name}</div>
+                        <div className="text-[11px] text-teal-300 capitalize">{user?.roles?.join(', ')}</div>
+                    </div>
+                    <Link to="/" className="w-full px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold flex items-center gap-2">
+                        <ExternalLink className="w-3.5 h-3.5" /> Public Website
                     </Link>
-                    <button onClick={logout} className="px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-100 inline-flex items-center gap-1.5 cursor-pointer">
+                    <button onClick={logout} className="w-full px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 font-semibold flex items-center gap-2 cursor-pointer">
                         <LogOut className="w-3.5 h-3.5" /> Logout
                     </button>
                 </div>
-            </div>
+            </aside>
 
-            {/* Navigation Tabs */}
-            <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-2 text-xs font-semibold">
-                {[
-                    { id: 'overview', icon: BarChart3, label: 'Overview' },
-                    { id: 'reports', icon: FileText, label: 'Reports & Moderation' },
-                    { id: 'disputes', icon: Scale, label: 'Disputes & Comments' },
-                    ...(user?.is_admin ? [
-                        { id: 'content', icon: BookOpen, label: 'Categories & News' },
-                        { id: 'users', icon: Users, label: 'Users' },
-                        { id: 'settings', icon: Settings, label: 'Site Settings' },
-                        { id: 'logs', icon: Lock, label: 'Audit Logs' },
-                    ] : []),
-                ].map((tItem) => (
-                    <button
-                        key={tItem.id}
-                        onClick={() => setTab(tItem.id)}
-                        className={`px-3.5 py-2 rounded-lg inline-flex items-center gap-1.5 cursor-pointer ${
-                            tab === tItem.id ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
-                        }`}
-                    >
-                        <tItem.icon className="w-3.5 h-3.5" />
-                        {tItem.label}
-                    </button>
-                ))}
-            </div>
+            {/* Main Content Area */}
+            <div className="flex-1 flex flex-col min-w-0">
+                <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                        <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Open sidebar">
+                            <Menu className="w-5 h-5" />
+                        </button>
+                        <h1 className="text-base sm:text-lg font-bold text-slate-900">
+                            {navItems.find((i) => i.id === tab)?.label || 'Dashboard'}
+                        </h1>
+                    </div>
+                    <span className="text-xs text-slate-500 hidden sm:inline">
+                        {new Date().toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-US', { dateStyle: 'full' })}
+                    </span>
+                </header>
+
+                <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 overflow-y-auto">
 
             {/* OVERVIEW TAB */}
             {tab === 'overview' && overview && (
@@ -548,6 +593,8 @@ export default function AdminDashboardPage() {
                     ))}
                 </div>
             )}
+                </main>
+            </div>
         </div>
     );
 }
