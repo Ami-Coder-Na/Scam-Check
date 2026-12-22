@@ -6,15 +6,23 @@ import { useLang } from '../context/LanguageContext';
 const DISTRICTS = [
     { name: 'Dinajpur', bn: 'দিনাজপুর', top: '13%', left: '12%' },
     { name: 'Rangpur', bn: 'রংপুর', top: '17%', left: '31%' },
-    { name: 'Rajshahi', bn: 'রাজশাহী', top: '34%', left: '15%' },
     { name: 'Bogura', bn: 'বগুড়া', top: '29%', left: '29%' },
+    { name: 'Rajshahi', bn: 'রাজশাহী', top: '34%', left: '15%' },
+    { name: 'Pabna', bn: 'পাবনা', top: '41%', left: '32%' },
+    { name: 'Tangail', bn: 'টাঙ্গাইল', top: '37%', left: '43%' },
     { name: 'Mymensingh', bn: 'ময়মনসিংহ', top: '32%', left: '53%' },
     { name: 'Sylhet', bn: 'সিলেট', top: '32%', left: '80%' },
+    { name: 'Kushtia', bn: 'কুষ্টিয়া', top: '47%', left: '24%' },
     { name: 'Dhaka', bn: 'ঢাকা', top: '45%', left: '51%' },
     { name: 'Cumilla', bn: 'কুমিল্লা', top: '53%', left: '63%' },
+    { name: 'Jashore', bn: 'যশোর', top: '56%', left: '29%' },
+    { name: 'Faridpur', bn: 'ফরিদপুর', top: '56%', left: '43%' },
+    { name: 'Noakhali', bn: 'নোয়াখালী', top: '60%', left: '65%' },
     { name: 'Khulna', bn: 'খুলনা', top: '69%', left: '29%' },
     { name: 'Barishal', bn: 'বরিশাল', top: '66%', left: '49%' },
+    { name: 'Patuakhali', bn: 'পটুয়াখালী', top: '75%', left: '49%' },
     { name: 'Chattogram', bn: 'চট্টগ্রাম', top: '70%', left: '78%' },
+    { name: 'Chattogram Hill Tracts', bn: 'পার্বত্য চট্টগ্রাম', top: '67%', left: '91%' },
 ];
 
 export default function BangladeshMapSection({ districtStats = [] }) {
@@ -54,13 +62,18 @@ export default function BangladeshMapSection({ districtStats = [] }) {
                                         <span className="absolute inset-0 -m-1.5 rounded-full bg-rose-500/40 animate-ping" />
                                     )}
                                     <span
-                                        className={`relative flex items-center justify-center rounded-full border-2 border-white shadow-md transition-transform ${
-                                            isSelected ? 'scale-125 ring-2 ring-slate-900' : 'group-hover:scale-110'
-                                        } ${
-                                            hasReports ? 'w-5 h-5 bg-rose-600 text-white text-[9px] font-bold' : 'w-3.5 h-3.5 bg-teal-700'
-                                        }`}
+                                        className={`relative flex items-center justify-center rounded-full border-2 border-white shadow-md transition-all duration-200 ${
+                                            isSelected
+                                                ? 'scale-125 ring-2 ring-slate-900 bg-amber-500 text-white'
+                                                : hasReports
+                                                    ? 'w-5 h-5 bg-rose-600 group-hover:bg-amber-500 group-hover:scale-125 text-white text-[9px] font-bold'
+                                                    : 'w-3.5 h-3.5 bg-teal-700 group-hover:bg-amber-500 group-hover:scale-150'
+                                        } ${isSelected && hasReports ? 'w-5 h-5 text-[9px] font-bold' : isSelected ? 'w-4 h-4' : ''}`}
                                     >
                                         {hasReports ? count : ''}
+                                    </span>
+                                    <span className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-semibold whitespace-nowrap shadow-md z-20">
+                                        {lang === 'bn' ? d.bn : d.name} ({count})
                                     </span>
                                 </button>
                             );
