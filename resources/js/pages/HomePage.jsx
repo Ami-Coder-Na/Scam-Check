@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
     Search, FilePlus2, ShieldCheck, Users, ArrowRight, ShoppingCart, Globe,
     Smartphone, Briefcase, TrendingUp, IdCard, MoreHorizontal, AlertTriangle,
-    ChevronDown, Calendar, MapPin, CheckCircle2, FileText, Sparkles, ShieldAlert
+    ChevronDown, Calendar, MapPin, CheckCircle2, FileText, Sparkles, ShieldAlert, Eye, MessageSquare
 } from 'lucide-react';
 import api from '../lib/api';
 import { useLang } from '../context/LanguageContext';
@@ -223,31 +223,63 @@ export default function HomePage() {
                             {t('view_all_reports')} <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
                         </Link>
                     </div>
-                    <div className="space-y-3">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {(data?.recent_reports || []).map((r) => (
                             <Link
                                 key={r.id}
                                 to={`/reports/${r.slug}`}
-                                className="block bg-white rounded-xl border border-slate-200 p-4 hover:border-teal-400 hover-lift transition"
+                                className="bg-white rounded-2xl border border-slate-200 p-4 hover:border-teal-400 hover-lift transition flex flex-col justify-between gap-3"
                             >
-                                <div className="flex flex-wrap items-start justify-between gap-2">
-                                    <div>
-                                        <h3 className="text-sm font-bold text-slate-900 hover:text-teal-700 transition-colors">{r.title}</h3>
-                                        <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-500">
-                                            <span className="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold">
+                                <div className="flex items-start gap-3.5">
+                                    <div className="w-16 h-16 rounded-xl overflow-hidden bg-teal-50 shrink-0 border border-slate-100">
+                                        <img
+                                            src={`/images/categories/${r.category?.slug || 'online-shopping-scam'}.jpg`}
+                                            alt={r.entity_name}
+                                            className="w-full h-full object-cover"
+                                        />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <div className="flex items-center justify-between gap-2 mb-1">
+                                            <span className="px-2 py-0.5 rounded bg-teal-50 text-teal-800 text-[10px] font-bold truncate">
                                                 {lang === 'bn' ? r.category?.name_bn : r.category?.name_en}
                                             </span>
-                                            {r.district && (
-                                                <span className="inline-flex items-center gap-1">
-                                                    <MapPin className="w-3.5 h-3.5 text-teal-600" /> {r.district}
-                                                </span>
-                                            )}
-                                            <span className="inline-flex items-center gap-1">
-                                                <Calendar className="w-3.5 h-3.5" /> {new Date(r.published_at).toLocaleDateString()}
-                                            </span>
+                                            <StatusBadge status={r.status} />
                                         </div>
+                                        <h3 className="text-sm font-bold text-slate-900 hover:text-teal-700 line-clamp-2 leading-snug">
+                                            {r.title}
+                                        </h3>
                                     </div>
-                                    <StatusBadge status={r.status} />
+                                </div>
+
+                                {r.description && (
+                                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                                        {r.description}
+                                    </p>
+                                )}
+
+                                <div className="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                                    <div className="flex flex-wrap items-center gap-2.5">
+                                        {r.district && (
+                                            <span className="inline-flex items-center gap-1">
+                                                <MapPin className="w-3.5 h-3.5 text-teal-600" /> {r.district}
+                                            </span>
+                                        )}
+                                        <span className="inline-flex items-center gap-1">
+                                            <Calendar className="w-3.5 h-3.5" />
+                                            {new Date(r.published_at).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US', {
+                                                dateStyle: 'medium',
+                                                timeStyle: 'short',
+                                            })}
+                                        </span>
+                                    </div>
+                                    <div className="flex items-center gap-3 font-medium">
+                                        <span className="inline-flex items-center gap-1">
+                                            <Eye className="w-3.5 h-3.5 text-slate-400" /> {r.views_count ?? 0}
+                                        </span>
+                                        <span className="inline-flex items-center gap-1">
+                                            <MessageSquare className="w-3.5 h-3.5 text-slate-400" /> {r.comments_count ?? 0}
+                                        </span>
+                                    </div>
                                 </div>
                             </Link>
                         ))}
