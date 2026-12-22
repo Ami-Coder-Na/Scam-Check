@@ -388,21 +388,6 @@ export default function ReportDetailPage() {
 
                 {/* Right Sidebar */}
                 <aside className="lg:col-span-1 space-y-6">
-                    <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
-                        <h3 className="text-sm font-bold text-slate-900">
-                            {lang === 'bn' ? 'অবস্থার ইতিহাস' : 'Moderation Timeline'}
-                        </h3>
-                        <div className="space-y-2.5">
-                            {(report.status_history || []).map((h) => (
-                                <div key={h.id} className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
-                                    <div className="font-bold text-slate-800">{h.new_status}</div>
-                                    {h.reason && <div className="text-slate-600 mt-0.5">{h.reason}</div>}
-                                    <div className="text-[11px] text-slate-500 mt-1">{new Date(h.created_at).toLocaleDateString()}</div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
                     {related.length > 0 && (
                         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
                             <h3 className="text-sm font-bold text-slate-900">{lang === 'bn' ? 'সম্পর্কিত রিপোর্ট' : 'Related Reports'}</h3>
