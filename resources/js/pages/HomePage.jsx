@@ -231,12 +231,17 @@ export default function HomePage() {
                                 className="bg-white rounded-2xl border border-slate-200 p-4 hover:border-teal-400 hover-lift transition flex flex-col justify-between gap-3"
                             >
                                 <div className="flex items-start gap-3.5">
-                                    <div className="w-16 h-16 rounded-xl overflow-hidden bg-teal-50 shrink-0 border border-slate-100">
+                                    <div className="w-20 h-20 rounded-xl overflow-hidden bg-teal-50 shrink-0 border border-slate-200 relative">
                                         <img
-                                            src={`/images/categories/${r.category?.slug || 'online-shopping-scam'}.jpg`}
+                                            src={r.thumbnail_url || `/images/categories/${r.category?.slug || 'online-shopping-scam'}.jpg`}
                                             alt={r.entity_name}
                                             className="w-full h-full object-cover"
                                         />
+                                        {r.has_evidence && (
+                                            <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-emerald-600/90 text-white text-[9px] font-bold">
+                                                {lang === 'bn' ? 'প্রমাণ' : 'Proof'}
+                                            </span>
+                                        )}
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center justify-between gap-2 mb-1">

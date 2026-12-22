@@ -16,27 +16,34 @@ class HomeController extends Controller
     public function index(): JsonResponse
     {
         $recentReports = Report::published()
-            ->with('category:id,name_en,name_bn,slug')
+            ->with([
+                'category:id,name_en,name_bn,slug',
+                'publicEvidenceFiles' => fn ($q) => $q->where('mime_type', 'like', 'image/%')->limit(1),
+            ])
             ->latest('published_at')
             ->limit(6)
             ->get()
-            ->map(fn (Report $r) => [
-                'id' => $r->id,
-                'tracking_id' => $r->tracking_id,
-                'title' => $r->title,
-                'slug' => $r->slug,
-                'scam_type' => $r->scam_type,
-                'entity_name' => $r->entity_name,
-                'description' => \Illuminate\Support\Str::limit($r->description, 115),
-                'masked_phone' => IdentifierNormalizer::maskPhone($r->phone_number),
-                'district' => $r->district,
-                'status' => $r->status,
-                'views_count' => $r->views_count,
-                'comments_count' => $r->comments_count,
-                'published_at' => $r->published_at,
-                'category' => $r->category,
-                'has_evidence' => $r->publicEvidenceFiles()->exists(),
-            ]);
+            ->map(function (Report $r) {
+                $thumb = $r->publicEvidenceFiles->first();
+                return [
+                    'id' => $r->id,
+                    'tracking_id' => $r->tracking_id,
+                    'title' => $r->title,
+                    'slug' => $r->slug,
+                    'scam_type' => $r->scam_type,
+                    'entity_name' => $r->entity_name,
+                    'description' => \Illuminate\Support\Str::limit($r->description, 115),
+                    'masked_phone' => IdentifierNormalizer::maskPhone($r->phone_number),
+                    'district' => $r->district,
+                    'status' => $r->status,
+                    'views_count' => $r->views_count,
+                    'comments_count' => $r->comments_count,
+                    'published_at' => $r->published_at,
+                    'category' => $r->category,
+                    'has_evidence' => $r->publicEvidenceFiles->isNotEmpty(),
+                    'thumbnail_url' => $thumb ? '/api/v1/evidence/'.$thumb->id : null,
+                ];
+            });
 
         $recentlyReviewed = Report::published()
             ->whereIn('status', [Report::STATUS_REVIEWED_EVIDENCE_AVAILABLE, Report::STATUS_DISPUTED, Report::STATUS_RESOLVED])
