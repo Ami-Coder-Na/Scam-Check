@@ -97,9 +97,9 @@ export default function ReportDetailPage() {
     }
 
     return (
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 space-y-6">
             {/* Legal Notice */}
-            <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3 text-xs text-amber-900">
+            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3 text-xs text-amber-950 shadow-2xs">
                 <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <div>
                     <strong>{lang === 'bn' ? 'দায়িত্বশীল তথ্য নীতি:' : 'Responsible Moderation Notice:'}</strong>{' '}
@@ -110,11 +110,13 @@ export default function ReportDetailPage() {
             </div>
 
             {feedbackMsg && (
-                <div className="bg-teal-50 border border-teal-200 text-teal-800 px-4 py-3 rounded-xl text-xs font-medium">
+                <div className="bg-teal-50 border border-teal-200 text-teal-900 px-4 py-3 rounded-xl text-xs font-semibold">
                     {feedbackMsg}
                 </div>
             )}
 
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                <div className="lg:col-span-2 space-y-6">
             {/* Main Card */}
             <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
                 <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
@@ -306,21 +308,40 @@ export default function ReportDetailPage() {
                     ))}
                 </div>
             </div>
+            </div>
 
-            {/* Related Reports */}
-            {related.length > 0 && (
-                <div>
-                    <h3 className="text-base font-bold text-slate-900 mb-3">{lang === 'bn' ? 'সম্পর্কিত রিপোর্ট' : 'Related Reports'}</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {related.map((r) => (
-                            <Link key={r.id} to={`/reports/${r.slug}`} className="bg-white rounded-xl border border-slate-200 p-4 hover:border-teal-400 text-xs">
-                                <div className="font-bold text-slate-900 mb-1">{r.title}</div>
-                                <StatusBadge status={r.status} />
-                            </Link>
-                        ))}
+                {/* Right Sidebar */}
+                <aside className="lg:col-span-1 space-y-6">
+                    <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+                        <h3 className="text-sm font-bold text-slate-900">
+                            {lang === 'bn' ? 'অবস্থার ইতিহাস' : 'Moderation Timeline'}
+                        </h3>
+                        <div className="space-y-2.5">
+                            {(report.status_history || []).map((h) => (
+                                <div key={h.id} className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                                    <div className="font-bold text-slate-800">{h.new_status}</div>
+                                    {h.reason && <div className="text-slate-600 mt-0.5">{h.reason}</div>}
+                                    <div className="text-[11px] text-slate-500 mt-1">{new Date(h.created_at).toLocaleDateString()}</div>
+                                </div>
+                            ))}
+                        </div>
                     </div>
-                </div>
-            )}
+
+                    {related.length > 0 && (
+                        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+                            <h3 className="text-sm font-bold text-slate-900">{lang === 'bn' ? 'সম্পর্কিত রিপোর্ট' : 'Related Reports'}</h3>
+                            <div className="space-y-2.5">
+                                {related.map((r) => (
+                                    <Link key={r.id} to={`/reports/${r.slug}`} className="block rounded-xl border border-slate-200 p-3.5 hover:border-teal-400 hover-lift text-xs">
+                                        <div className="font-bold text-slate-900 mb-1.5 line-clamp-2">{r.title}</div>
+                                        <StatusBadge status={r.status} />
+                                    </Link>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </aside>
+            </div>
 
             {/* Modal for Dispute / Official Response / Abuse */}
             {modal && (
