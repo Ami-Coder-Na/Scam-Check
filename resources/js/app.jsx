@@ -48,21 +48,40 @@ function AnimatedRoutes() {
     );
 }
 
+function AppShell() {
+    const location = useLocation();
+    const isAdminRoute = location.pathname.startsWith('/admin');
+
+    if (isAdminRoute) {
+        return (
+            <div className="min-h-screen bg-slate-100">
+                <Routes location={location}>
+                    <Route path="/admin/*" element={<AdminDashboardPage />} />
+                </Routes>
+            </div>
+        );
+    }
+
+    return (
+        <div className="min-h-screen flex flex-col bg-slate-50 pb-16 lg:pb-0">
+            <Navbar />
+            <NoticeTicker />
+            <main className="flex-1">
+                <AnimatedRoutes />
+            </main>
+            <Footer />
+            <ScrollToTopButton />
+            <MobileBottomNav />
+        </div>
+    );
+}
+
 function App() {
     return (
         <LanguageProvider>
             <AuthProvider>
                 <BrowserRouter>
-                    <div className="min-h-screen flex flex-col bg-slate-50 pb-16 lg:pb-0">
-                        <Navbar />
-                        <NoticeTicker />
-                        <main className="flex-1">
-                            <AnimatedRoutes />
-                        </main>
-                        <Footer />
-                        <ScrollToTopButton />
-                        <MobileBottomNav />
-                    </div>
+                    <AppShell />
                 </BrowserRouter>
             </AuthProvider>
         </LanguageProvider>

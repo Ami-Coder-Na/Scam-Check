@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
-    BarChart3, FileText, Scale, Users, BookOpen, ShieldAlert, Check, X, Eye, Link2, Lock
+    BarChart3, FileText, Scale, Users, BookOpen, ShieldAlert, Check, X, Eye, Link2, Lock, Settings, LogOut, ExternalLink
 } from 'lucide-react';
 import api from '../lib/api';
 import { useAuth } from '../context/AuthContext';
@@ -9,8 +9,13 @@ import { useLang } from '../context/LanguageContext';
 import StatusBadge from '../components/StatusBadge';
 
 export default function AdminDashboardPage() {
-    const { user, loading } = useAuth();
+    const { user, loading, login, logout } = useAuth();
     const { lang } = useLang();
+
+    const [adminEmail, setAdminEmail] = useState('');
+    const [adminPassword, setAdminPassword] = useState('');
+    const [loginError, setLoginError] = useState('');
+    const [loginLoading, setLoginLoading] = useState(false);
 
     const [tab, setTab] = useState('overview');
     const [overview, setOverview] = useState(null);
@@ -24,6 +29,8 @@ export default function AdminDashboardPage() {
     const [categories, setCategories] = useState([]);
     const [articles, setArticles] = useState([]);
     const [articleCategories, setArticleCategories] = useState([]);
+    const [settingsList, setSettingsList] = useState([]);
+    const [settingsMsg, setSettingsMsg] = useState('');
     const [newArticle, setNewArticle] = useState({
         article_category_id: '1', title_en: '', title_bn: '', content_en: '', content_bn: '', content_type: 'guide', status: 'published',
     });
@@ -33,6 +40,7 @@ export default function AdminDashboardPage() {
     const loadDisputes = () => api.get('/admin/disputes').then((r) => setDisputesData(r.data)).catch(() => {});
     const loadUsers = () => api.get('/admin/users').then((r) => setUsersData(r.data.users?.data || [])).catch(() => {});
     const loadLogs = () => api.get('/admin/audit-logs').then((r) => setAuditLogs(r.data.logs?.data || [])).catch(() => {});
+    const loadSettings = () => api.get('/admin/settings').then((r) => setSettingsList(r.data.settings || [])).catch(() => {});
     const loadContent = () => {
         api.get('/admin/categories').then((r) => setCategories(r.data.categories || [])).catch(() => {});
         api.get('/admin/articles').then((r) => {
@@ -50,11 +58,90 @@ export default function AdminDashboardPage() {
             loadUsers();
             loadLogs();
             loadContent();
+            loadSettings();
         }
     }, [user, statusFilter]);
 
+    const handleAdminLogin = async (e) => {
+        e.preventDefault();
+        setLoginError('');
+        setLoginLoading(true);
+        try {
+            const loggedIn = await login(adminEmail, adminPassword);
+            if (!loggedIn.is_staff) {
+                await logout();
+                setLoginError('Access denied. Staff or Admin privileges required.');
+            }
+        } catch (err) {
+            setLoginError(err.response?.data?.message || 'Invalid admin credentials.');
+        } finally {
+            setLoginLoading(false);
+        }
+    };
+
+    const saveSettings = async (e) => {
+        e.preventDefault();
+        setSettingsMsg('');
+        await api.post('/admin/settings', {
+            settings: settingsList.map((s) => ({ key: s.key, value: s.value })),
+        });
+        setSettingsMsg('Website settings saved successfully!');
+    };
+
     if (!loading && (!user || !user.is_staff)) {
-        return <Navigate to="/login" replace />;
+        return (
+            <div className="min-h-screen bg-gradient-to-br from-[#041521] via-[#072538] to-[#0b3b52] flex items-center justify-center p-4">
+                <div className="bg-white rounded-2xl max-w-md w-full p-8 shadow-2xl space-y-5">
+                    <div className="flex items-center gap-3">
+                        <div className="w-11 h-11 rounded-xl bg-slate-900 text-teal-400 flex items-center justify-center">
+                            <ShieldAlert className="w-6 h-6" />
+                        </div>
+                        <div>
+                            <h1 className="text-lg font-bold text-slate-900">ScamCheck BD Admin</h1>
+                            <p className="text-xs text-slate-500">Authorized Staff & Moderator Portal</p>
+                        </div>
+                    </div>
+
+                    {loginError && (
+                        <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
+                            {loginError}
+                        </div>
+                    )}
+
+                    <form onSubmit={handleAdminLogin} className="space-y-3 text-xs">
+                        <input
+                            required
+                            type="text"
+                            placeholder="Admin Email or Phone *"
+                            value={adminEmail}
+                            onChange={(e) => setAdminEmail(e.target.value)}
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-600 focus:outline-none"
+                        />
+                        <input
+                            required
+                            type="password"
+                            placeholder="Password *"
+                            value={adminPassword}
+                            onChange={(e) => setAdminPassword(e.target.value)}
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-600 focus:outline-none"
+                        />
+                        <button
+                            type="submit"
+                            disabled={loginLoading}
+                            className="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm cursor-pointer"
+                        >
+                            {loginLoading ? 'Signing in...' : 'Sign In to Admin Panel'}
+                        </button>
+                    </form>
+
+                    <div className="text-center pt-2 border-t border-slate-100">
+                        <Link to="/" className="text-xs text-teal-700 font-semibold hover:underline">
+                            ← Back to Public Website
+                        </Link>
+                    </div>
+                </div>
+            </div>
+        );
     }
 
     const openReport = async (id) => {
@@ -111,13 +198,21 @@ export default function AdminDashboardPage() {
 
     return (
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                    <h1 className="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2">
                         <ShieldAlert className="w-6 h-6 text-teal-700" />
-                        {lang === 'bn' ? 'অ্যাডমিন ও মডারেশন ড্যাশবোর্ড' : 'Admin & Moderation Dashboard'}
+                        {lang === 'bn' ? 'অ্যাডমিন ও মডারেশন ড্যাশবোর্ড' : 'Admin & Moderation Control Panel'}
                     </h1>
-                    <p className="text-xs text-slate-500">Role: {user?.roles?.join(', ')}</p>
+                    <p className="text-xs text-slate-500">{user?.name} • Role: {user?.roles?.join(', ')}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                    <Link to="/" className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1.5">
+                        <ExternalLink className="w-3.5 h-3.5" /> Public Site
+                    </Link>
+                    <button onClick={logout} className="px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-100 inline-flex items-center gap-1.5 cursor-pointer">
+                        <LogOut className="w-3.5 h-3.5" /> Logout
+                    </button>
                 </div>
             </div>
 
@@ -128,8 +223,9 @@ export default function AdminDashboardPage() {
                     { id: 'reports', icon: FileText, label: 'Reports & Moderation' },
                     { id: 'disputes', icon: Scale, label: 'Disputes & Comments' },
                     ...(user?.is_admin ? [
-                        { id: 'content', icon: BookOpen, label: 'Categories & Blog' },
+                        { id: 'content', icon: BookOpen, label: 'Categories & News' },
                         { id: 'users', icon: Users, label: 'Users' },
+                        { id: 'settings', icon: Settings, label: 'Site Settings' },
                         { id: 'logs', icon: Lock, label: 'Audit Logs' },
                     ] : []),
                 ].map((tItem) => (
@@ -412,6 +508,33 @@ export default function AdminDashboardPage() {
                         </tbody>
                     </table>
                 </div>
+            )}
+
+            {/* SITE SETTINGS TAB */}
+            {tab === 'settings' && (
+                <form onSubmit={saveSettings} className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 text-xs max-w-2xl">
+                    <h3 className="text-sm font-bold text-slate-900">Dynamic Website Settings</h3>
+                    {settingsMsg && <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-medium">{settingsMsg}</div>}
+                    <div className="space-y-3">
+                        {settingsList.map((s, idx) => (
+                            <div key={s.key} className="space-y-1">
+                                <label className="font-mono font-semibold text-slate-700 block">{s.key}</label>
+                                <input
+                                    value={s.value || ''}
+                                    onChange={(e) => {
+                                        const next = [...settingsList];
+                                        next[idx] = { ...s, value: e.target.value };
+                                        setSettingsList(next);
+                                    }}
+                                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200"
+                                />
+                            </div>
+                        ))}
+                    </div>
+                    <button type="submit" className="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold cursor-pointer">
+                        Save Settings
+                    </button>
+                </form>
             )}
 
             {/* AUDIT LOGS TAB */}
