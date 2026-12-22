@@ -174,7 +174,6 @@ class ReportController extends Controller
                 'mfs_account_type' => $report->mfs_account_type,
                 'masked_mfs' => IdentifierNormalizer::maskPhone($report->mfs_account_number),
                 'district' => $report->district,
-                'location_details' => $report->location_details,
                 'incident_date' => $report->incident_date?->toDateString(),
                 'description' => $report->description,
                 'interaction_start' => $report->interaction_start,
