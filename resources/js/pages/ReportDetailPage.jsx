@@ -118,7 +118,42 @@ export default function ReportDetailPage() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
                 <div className="lg:col-span-2 space-y-6">
             {/* Main Card */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+                {/* Top Evidence / Category Image Banner */}
+                {(() => {
+                    const imageEvidences = (report.evidence_files || []).filter((ev) => ev.mime_type?.startsWith('image/'));
+                    const heroSrc = imageEvidences.length > 0
+                        ? `/api/v1/evidence/${imageEvidences[0].id}`
+                        : `/images/categories/${report.category?.slug || 'online-shopping-scam'}.jpg`;
+
+                    return (
+                        <div className="bg-slate-100 border-b border-slate-200">
+                            <div className="h-56 sm:h-72 w-full overflow-hidden relative">
+                                <img
+                                    src={heroSrc}
+                                    alt={report.entity_name}
+                                    className="w-full h-full object-cover"
+                                />
+                                {imageEvidences.length > 0 && (
+                                    <span className="absolute bottom-3 right-3 px-3 py-1 rounded-lg bg-emerald-600/95 text-white text-xs font-bold shadow-sm">
+                                        {lang === 'bn' ? 'প্রমাণ সংযুক্ত' : 'Verified Evidence'}
+                                    </span>
+                                )}
+                            </div>
+                            {imageEvidences.length > 1 && (
+                                <div className="p-3 flex gap-2 overflow-x-auto bg-slate-50">
+                                    {imageEvidences.map((ev) => (
+                                        <a key={ev.id} href={`/api/v1/evidence/${ev.id}`} target="_blank" rel="noreferrer" className="w-16 h-16 rounded-lg overflow-hidden border border-slate-200 shrink-0 hover:border-teal-500">
+                                            <img src={`/api/v1/evidence/${ev.id}`} alt={ev.original_name} className="w-full h-full object-cover" />
+                                        </a>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    );
+                })()}
+
+                <div className="p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
                     <div>
                         <div className="text-xs font-mono text-slate-400 mb-1">
@@ -252,6 +287,7 @@ export default function ReportDetailPage() {
                             {lang === 'bn' ? 'অভিযোগ' : 'Flag'}
                         </button>
                     </div>
+                </div>
                 </div>
             </div>
 
