@@ -322,9 +322,9 @@ export default function HomePage() {
                 </section>
             )}
 
-            {/* Latest Alerts & FAQ */}
-            <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mt-14 grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div className="lg:col-span-2">
+            {/* Latest Alerts */}
+            <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mt-14">
+                <div>
                     <div className="flex items-center justify-between mb-4">
                         <h2 className="text-xl font-bold text-slate-900 border-l-4 border-teal-600 pl-3">
                             {t('alerts_awareness')}
@@ -358,30 +358,6 @@ export default function HomePage() {
                         ))}
                     </div>
                 </div>
-
-                {/* FAQ */}
-                <div>
-                    <h2 className="text-xl font-bold text-slate-900 mb-4">{t('faq_title')}</h2>
-                    <div className="space-y-2.5">
-                        {FAQS.map((item, idx) => (
-                            <div key={idx} className="bg-white rounded-xl border border-slate-200 overflow-hidden transition-shadow hover:shadow-xs">
-                                <button
-                                    type="button"
-                                    onClick={() => setOpenFaq(openFaq === idx ? -1 : idx)}
-                                    className="w-full px-4 py-3.5 text-left flex items-center justify-between text-xs font-bold text-slate-900 cursor-pointer"
-                                >
-                                    <span>{lang === 'bn' ? item.q_bn : item.q_en}</span>
-                                    <ChevronDown className={`w-4 h-4 text-teal-600 transition-transform duration-200 ${openFaq === idx ? 'rotate-180' : ''}`} />
-                                </button>
-                                {openFaq === idx && (
-                                    <div className="px-4 pb-3.5 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-2.5 animate-fade-in-up">
-                                        {lang === 'bn' ? item.a_bn : item.a_en}
-                                    </div>
-                                )}
-                            </div>
-                        ))}
-                    </div>
-                </div>
             </section>
 
             {/* Bottom CTA Banner */}
@@ -399,6 +375,30 @@ export default function HomePage() {
                     >
                         {t('report_now')} <ArrowRight className="w-4 h-4" />
                     </Link>
+                </div>
+            </section>
+
+            {/* FAQ Section (Right Before Footer) */}
+            <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mt-14">
+                <h2 className="text-xl font-bold text-slate-900 border-l-4 border-teal-600 pl-3 mb-5">{t('faq_title')}</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {FAQS.map((item, idx) => (
+                        <div key={idx} className="bg-white rounded-xl border border-slate-200 overflow-hidden transition-shadow hover:shadow-xs">
+                            <button
+                                type="button"
+                                onClick={() => setOpenFaq(openFaq === idx ? -1 : idx)}
+                                className="w-full px-4 py-3.5 text-left flex items-center justify-between text-xs font-bold text-slate-900 cursor-pointer"
+                            >
+                                <span>{lang === 'bn' ? item.q_bn : item.q_en}</span>
+                                <ChevronDown className={`w-4 h-4 text-teal-600 transition-transform duration-200 ${openFaq === idx ? 'rotate-180' : ''}`} />
+                            </button>
+                            {openFaq === idx && (
+                                <div className="px-4 pb-3.5 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-2.5 animate-fade-in-up">
+                                    {lang === 'bn' ? item.a_bn : item.a_en}
+                                </div>
+                            )}
+                        </div>
+                    ))}
                 </div>
             </section>
         </div>
