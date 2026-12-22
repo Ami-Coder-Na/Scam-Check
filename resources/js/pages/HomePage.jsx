@@ -192,8 +192,16 @@ export default function HomePage() {
                                 to={`/categories/${cat.slug}`}
                                 className="bg-white rounded-xl border border-slate-200 p-4 text-center hover:border-teal-400 hover-lift flex flex-col items-center justify-center gap-2.5 group"
                             >
-                                <div className="w-11 h-11 rounded-xl bg-teal-50 group-hover:bg-teal-600 text-teal-700 group-hover:text-white flex items-center justify-center transition-colors duration-200">
-                                    <Icon className="w-5 h-5" />
+                                <div className="w-16 h-16 rounded-2xl overflow-hidden bg-teal-50 flex items-center justify-center shadow-2xs group-hover:scale-105 transition-transform duration-200">
+                                    <img
+                                        src={`/images/categories/${cat.slug}.jpg`}
+                                        alt={lang === 'bn' ? cat.name_bn : cat.name_en}
+                                        className="w-full h-full object-cover"
+                                        onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextSibling.style.display = 'flex'; }}
+                                    />
+                                    <div className="hidden w-full h-full items-center justify-center text-teal-700">
+                                        <Icon className="w-6 h-6" />
+                                    </div>
                                 </div>
                                 <span className="text-xs font-semibold text-slate-800 line-clamp-2 leading-snug">
                                     {lang === 'bn' ? cat.name_bn : cat.name_en}
