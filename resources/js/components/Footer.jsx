@@ -24,7 +24,7 @@ export default function Footer() {
     const linkCls = 'inline-flex items-center gap-1.5 text-slate-300 hover:text-teal-300 transition-colors group';
 
     return (
-        <footer className="bg-gradient-to-b from-[#072538] to-[#041521] text-slate-300 mt-16 border-t-2 border-teal-500/40">
+        <footer className="bg-gradient-to-b from-[#062044] to-[#031126] text-slate-300 mt-16 border-t-2 border-[#12407d]">
             <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
                 {/* Brand Column */}
                 <div className="lg:col-span-4 space-y-4">
@@ -122,7 +122,7 @@ export default function Footer() {
                 </div>
             </div>
 
-            <div className="border-t border-white/10 bg-[#031019] py-5 px-4 text-center text-xs text-slate-300">
+            <div className="border-t border-white/10 bg-[#020c1b] py-5 px-4 text-center text-xs text-slate-300">
                 <p className="max-w-4xl mx-auto mb-1.5 text-slate-300 leading-relaxed">{t('disclaimer_short')}</p>
                 <p className="text-slate-400">© {new Date().getFullYear()} ScamCheck BD. All rights reserved.</p>
             </div>

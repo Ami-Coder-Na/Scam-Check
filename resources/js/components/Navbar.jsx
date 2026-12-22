@@ -17,14 +17,14 @@ export default function Navbar() {
 
     const navLinkClass = ({ isActive }) =>
         `text-sm font-medium transition-colors ${
-            isActive ? 'text-teal-700 font-semibold' : 'text-slate-600 hover:text-teal-700'
+            isActive ? 'text-[#062044] font-bold' : 'text-slate-600 hover:text-[#062044]'
         }`;
 
     return (
         <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
             <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-4">
                 <Link to="/" className="flex items-center gap-2.5 shrink-0">
-                    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-600 to-cyan-800 flex items-center justify-center text-white shadow-sm">
+                    <div className="w-9 h-9 rounded-xl bg-[#062044] flex items-center justify-center text-white shadow-sm">
                         <ShieldCheck className="w-5 h-5" />
                     </div>
                     <div>
@@ -82,7 +82,7 @@ export default function Navbar() {
                     ) : (
                         <Link
                             to="/report"
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 shadow-xs"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#062044] text-white text-xs font-semibold hover:bg-[#0a2d5e] shadow-xs"
                         >
                             <FilePlus2 className="w-3.5 h-3.5" />
                             {t('nav_submit')}

@@ -80,13 +80,13 @@ export default function HomePage() {
     return (
         <div className="overflow-x-hidden">
             {/* Hero Section */}
-            <section className="relative overflow-hidden bg-[#072538] text-white">
+            <section className="relative overflow-hidden bg-[#062044] text-white">
                 <img
                     src="/images/hero-banner.jpg"
                     alt="ScamCheck BD Hero Banner"
                     className="absolute inset-0 w-full h-full object-cover object-right scale-105 transition-transform duration-1000"
                 />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#051a28]/95 via-[#082d42]/90 to-[#062133]/55" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#041630]/95 via-[#062044]/90 to-[#062044]/55" />
                 <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-16 lg:py-24 relative z-10">
                     <div className="max-w-3xl animate-fade-in-up">
                         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-500/20 border border-teal-400/35 text-teal-200 text-xs font-semibold mb-5 backdrop-blur-xs">
@@ -116,7 +116,7 @@ export default function HomePage() {
                             </div>
                             <button
                                 type="submit"
-                                className="px-7 py-3 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-700 hover:from-teal-500 hover:to-cyan-600 text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg cursor-pointer"
+                                className="px-7 py-3 rounded-xl bg-[#062044] hover:bg-[#0a2d5e] text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg cursor-pointer"
                             >
                                 {t('search_btn')}
                                 <ArrowRight className="w-4 h-4" />
@@ -187,7 +187,7 @@ export default function HomePage() {
             {/* Popular Scam Categories */}
             <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mt-14">
                 <div className="flex items-center justify-between mb-5">
-                    <h2 className="text-xl font-bold text-slate-900 border-l-4 border-teal-600 pl-3">
+                    <h2 className="text-xl font-bold text-slate-900 border-l-4 border-[#062044] pl-3">
                         {t('popular_categories')}
                     </h2>
                     <Link to="/categories" className="text-xs font-semibold text-teal-700 hover:text-teal-900 inline-flex items-center gap-1 group">
@@ -227,7 +227,7 @@ export default function HomePage() {
             <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mt-14">
                 <div>
                     <div className="flex items-center justify-between mb-4">
-                        <h2 className="text-xl font-bold text-slate-900 border-l-4 border-teal-600 pl-3">
+                        <h2 className="text-xl font-bold text-slate-900 border-l-4 border-[#062044] pl-3">
                             {t('recent_reports')}
                         </h2>
                         <Link to="/search" className="text-xs font-semibold text-teal-700 hover:text-teal-900 inline-flex items-center gap-1 group">
@@ -316,7 +316,7 @@ export default function HomePage() {
             <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mt-14">
                 <div>
                     <div className="flex items-center justify-between mb-4">
-                        <h2 className="text-xl font-bold text-slate-900 border-l-4 border-teal-600 pl-3">
+                        <h2 className="text-xl font-bold text-slate-900 border-l-4 border-[#062044] pl-3">
                             {t('alerts_awareness')}
                         </h2>
                         <Link to="/blog" className="text-xs font-semibold text-teal-700 hover:text-teal-900 inline-flex items-center gap-1 group">
@@ -361,7 +361,7 @@ export default function HomePage() {
                     </div>
                     <Link
                         to="/report"
-                        className="px-6 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm inline-flex items-center gap-2 shrink-0 shadow-sm hover:-translate-y-0.5 transition-all"
+                        className="px-6 py-3 rounded-xl bg-[#062044] hover:bg-[#0a2d5e] text-white font-bold text-sm inline-flex items-center gap-2 shrink-0 shadow-sm hover:-translate-y-0.5 transition-all"
                     >
                         {t('report_now')} <ArrowRight className="w-4 h-4" />
                     </Link>
@@ -371,7 +371,7 @@ export default function HomePage() {
             {/* FAQ Section (Right Before Footer) */}
             <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mt-14">
                 <div className="flex items-center justify-between mb-5">
-                    <h2 className="text-xl font-bold text-slate-900 border-l-4 border-teal-600 pl-3">{t('faq_title')}</h2>
+                    <h2 className="text-xl font-bold text-slate-900 border-l-4 border-[#062044] pl-3">{t('faq_title')}</h2>
                     <Link to="/about" className="text-xs font-semibold text-teal-700 hover:underline">
                         {lang === 'bn' ? 'নীতিমালা দেখুন →' : 'View Policies →'}
                     </Link>

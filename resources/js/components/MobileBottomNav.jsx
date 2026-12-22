@@ -33,7 +33,7 @@ export default function MobileBottomNav() {
                     to="/report"
                     className="flex flex-col items-center justify-center -mt-5"
                 >
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-teal-600 to-cyan-700 text-white shadow-lg flex items-center justify-center border-4 border-white active:scale-95 transition-transform">
+                    <div className="w-12 h-12 rounded-full bg-[#062044] text-white shadow-lg flex items-center justify-center border-4 border-white active:scale-95 transition-transform">
                         <PlusCircle className="w-6 h-6" />
                     </div>
                     <span className="text-[10px] font-bold text-teal-800 mt-0.5">
