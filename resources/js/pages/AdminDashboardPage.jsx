@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-    BarChart3, FileText, Scale, Users, BookOpen, ShieldAlert, Check, X, Eye, Link2, Lock, Settings, LogOut, ExternalLink, Menu
+    BarChart3, FileText, Scale, Users, BookOpen, ShieldAlert, Check, X, Eye, Link2, Lock, Settings, LogOut, ExternalLink, Menu, Image as ImageIcon
 } from 'lucide-react';
+import PhotoCardGenerator from '../components/PhotoCardGenerator';
 import api from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../context/LanguageContext';
@@ -319,6 +320,7 @@ export default function AdminDashboardPage() {
         { id: 'disputes', icon: Scale, label: 'Disputes & Comments', badge: overview?.stats?.pending_disputes || 0 },
         ...(user?.is_admin ? [
             { id: 'content', icon: BookOpen, label: 'Categories & News' },
+            { id: 'photo_card', icon: ImageIcon, label: 'Photo Card' },
             { id: 'users', icon: Users, label: 'Users' },
             { id: 'settings', icon: Settings, label: 'Site Settings' },
             { id: 'logs', icon: ShieldAlert, label: 'Error Logs' },
@@ -1498,6 +1500,9 @@ export default function AdminDashboardPage() {
                     </div>
                 </div>
             )}
+
+            {/* PHOTO CARD GENERATOR TAB */}
+            {tab === 'photo_card' && <PhotoCardGenerator />}
 
             {/* SITE SETTINGS TAB */}
             {tab === 'settings' && (
