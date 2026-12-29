@@ -80,15 +80,43 @@ function AppShell() {
     );
 }
 
+class ErrorBoundary extends React.Component {
+    constructor(props) {
+        super(props);
+        this.state = { error: null };
+    }
+    static getDerivedStateFromError(error) {
+        return { error };
+    }
+    render() {
+        if (this.state.error) {
+            return (
+                <div className="min-h-screen flex items-center justify-center bg-slate-100 p-6">
+                    <div className="bg-white border border-red-200 rounded-2xl p-6 max-w-lg w-full shadow-sm space-y-2 text-xs">
+                        <h2 className="text-sm font-bold text-red-700">Application Error</h2>
+                        <pre className="bg-red-50 text-red-800 p-3 rounded-xl overflow-x-auto">{String(this.state.error?.message || this.state.error)}</pre>
+                        <button type="button" onClick={() => { localStorage.clear(); window.location.reload(); }} className="px-4 py-2 rounded-lg bg-slate-900 text-white font-semibold cursor-pointer">
+                            Clear Cache & Reload
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+        return this.props.children;
+    }
+}
+
 function App() {
     return (
-        <LanguageProvider>
-            <AuthProvider>
-                <BrowserRouter>
-                    <AppShell />
-                </BrowserRouter>
-            </AuthProvider>
-        </LanguageProvider>
+        <ErrorBoundary>
+            <LanguageProvider>
+                <AuthProvider>
+                    <BrowserRouter>
+                        <AppShell />
+                    </BrowserRouter>
+                </AuthProvider>
+            </LanguageProvider>
+        </ErrorBoundary>
     );
 }
 
