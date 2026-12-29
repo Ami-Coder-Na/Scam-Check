@@ -53,58 +53,92 @@ export default function PhotoCardGenerator() {
         canvas.height = size;
 
         const draw = () => {
-            // Background
-            const grad = ctx.createLinearGradient(0, 0, size, size);
-            grad.addColorStop(0, '#041521');
-            grad.addColorStop(0.55, '#072538');
-            grad.addColorStop(1, '#0d9488');
-            ctx.fillStyle = grad;
+            // Base dark canvas
+            ctx.fillStyle = '#061826';
             ctx.fillRect(0, 0, size, size);
+
+            const photoHeight = bgImage ? 590 : 0;
 
             if (bgImage) {
+                // Crisp full-brightness news photo in top 590px
                 ctx.save();
-                ctx.globalAlpha = 0.28;
-                const scale = Math.max(size / bgImage.width, size / bgImage.height);
+                ctx.beginPath();
+                ctx.rect(0, 0, size, photoHeight);
+                ctx.clip();
+                const scale = Math.max(size / bgImage.width, photoHeight / bgImage.height);
                 const w = bgImage.width * scale;
                 const h = bgImage.height * scale;
-                ctx.drawImage(bgImage, (size - w) / 2, (size - h) / 2, w, h);
+                ctx.drawImage(bgImage, (size - w) / 2, (photoHeight - h) / 2, w, h);
+
+                // Subtle bottom fade into the dark brand panel
+                const photoFade = ctx.createLinearGradient(0, photoHeight - 160, 0, photoHeight);
+                photoFade.addColorStop(0, 'rgba(6, 24, 38, 0)');
+                photoFade.addColorStop(1, 'rgba(6, 24, 38, 1)');
+                ctx.fillStyle = photoFade;
+                ctx.fillRect(0, photoHeight - 160, size, 160);
                 ctx.restore();
+            } else {
+                const grad = ctx.createLinearGradient(0, 0, size, size);
+                grad.addColorStop(0, '#041521');
+                grad.addColorStop(0.55, '#072538');
+                grad.addColorStop(1, '#0d9488');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, size, size);
             }
 
-            // Subtle dark overlay for contrast
-            const overlay = ctx.createLinearGradient(0, 0, 0, size);
-            overlay.addColorStop(0, 'rgba(4, 21, 33, 0.55)');
-            overlay.addColorStop(1, 'rgba(4, 21, 33, 0.92)');
-            ctx.fillStyle = overlay;
-            ctx.fillRect(0, 0, size, size);
+            // Bottom brand panel gradient
+            if (bgImage) {
+                const panelGrad = ctx.createLinearGradient(0, photoHeight, 0, size);
+                panelGrad.addColorStop(0, '#061826');
+                panelGrad.addColorStop(1, '#04111b');
+                ctx.fillStyle = panelGrad;
+                ctx.fillRect(0, photoHeight, size, size - photoHeight);
+            }
 
-            // Top Brand Pill
-            ctx.fillStyle = '#0d9488';
+            // Top-left Brand Pill
+            ctx.fillStyle = 'rgba(13, 148, 136, 0.95)';
             ctx.beginPath();
-            ctx.roundRect(72, 72, 320, 56, 16);
+            ctx.roundRect(48, 44, 270, 52, 14);
             ctx.fill();
             ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 26px "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif';
-            ctx.fillText('ScamCheck BD', 104, 109);
+            ctx.font = 'bold 25px "Plus Jakarta Sans", "Noto Sans Bengali", sans-serif';
+            ctx.fillText('ScamCheck BD', 76, 78);
 
-            // Alert Badge
+            // Top-right Date Pill
+            const todayStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+            ctx.fillStyle = 'rgba(6, 24, 38, 0.8)';
+            ctx.beginPath();
+            ctx.roundRect(size - 248, 44, 200, 48, 14);
+            ctx.fill();
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText(todayStr, size - 216, 75);
+
+            // Alert / Category Badge
+            const badgeY = bgImage ? 565 : 230;
+            ctx.font = 'bold 22px "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif';
+            const badgeW = Math.min(936, Math.max(240, ctx.measureText(badge).width + 64));
             ctx.fillStyle = '#e11d48';
             ctx.beginPath();
-            ctx.roundRect(72, 260, Math.min(936, Math.max(260, ctx.measureText(badge).width + 80)), 54, 27);
+            ctx.roundRect(56, badgeY, badgeW, 48, 24);
             ctx.fill();
             ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 24px "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif';
-            ctx.fillText(badge, 102, 295);
+            ctx.fillText(badge, 88, badgeY + 32);
+
+            // Left crimson accent bar beside headline
+            const titleStartY = bgImage ? 660 : 340;
+            ctx.fillStyle = '#14b8a6';
+            ctx.fillRect(56, titleStartY - 36, 8, bgImage ? 230 : 340);
 
             // Wrapped Headline
             ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 58px "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif';
+            ctx.font = 'bold 48px "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif';
             const words = (title || '').split(' ');
             const lines = [];
             let line = '';
             for (const word of words) {
                 const test = line ? `${line} ${word}` : word;
-                if (ctx.measureText(test).width > 920) {
+                if (ctx.measureText(test).width > 910) {
                     lines.push(line);
                     line = word;
                 } else {
@@ -113,27 +147,31 @@ export default function PhotoCardGenerator() {
             }
             if (line) lines.push(line);
 
-            let y = 400;
-            for (const l of lines.slice(0, 5)) {
-                ctx.fillText(l, 72, y);
-                y += 82;
+            let y = titleStartY;
+            for (const l of lines.slice(0, bgImage ? 4 : 5)) {
+                ctx.fillText(l, 84, y);
+                y += 66;
             }
 
-            // Bottom Divider & URL
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+            // Footer bar
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+            ctx.fillRect(0, 968, size, 112);
+            ctx.strokeStyle = 'rgba(20, 184, 166, 0.35)';
             ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.moveTo(72, 900);
-            ctx.lineTo(1008, 900);
+            ctx.moveTo(0, 968);
+            ctx.lineTo(size, 968);
             ctx.stroke();
 
             ctx.fillStyle = '#5eead4';
-            ctx.font = '600 26px "Plus Jakarta Sans", sans-serif';
-            ctx.fillText((newsUrl || 'scamcheckbd.org').slice(0, 58), 72, 955);
+            ctx.font = 'bold 24px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('scamcheckbd.org', 56, 1032);
 
             ctx.fillStyle = '#cbd5e1';
             ctx.font = '500 22px "Noto Sans Bengali", sans-serif';
-            ctx.fillText('লেনদেনের আগে যাচাই করুন • Check Before You Trust', 72, 1005);
+            ctx.textAlign = 'right';
+            ctx.fillText('লেনদেনের আগে যাচাই করুন • Check Before You Trust', size - 56, 1032);
+            ctx.textAlign = 'left';
         };
 
         draw();
