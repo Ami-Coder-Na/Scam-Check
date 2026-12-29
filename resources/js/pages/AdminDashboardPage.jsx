@@ -926,13 +926,9 @@ export default function AdminDashboardPage() {
                                         placeholder="Moderation decision note / reason..."
                                         className="w-full px-3 py-2 rounded-xl border border-slate-200"
                                     />
-                                    <div className="flex flex-wrap gap-2">
-                                        <button onClick={() => moderateReport('approve_community')} className="px-3 py-2 rounded-lg bg-sky-600 text-white font-semibold cursor-pointer">Approve (Community Reported)</button>
-                                        <button onClick={() => moderateReport('approve_reviewed')} className="px-3 py-2 rounded-lg bg-emerald-600 text-white font-semibold cursor-pointer">Approve (Evidence Available)</button>
-                                        <button onClick={() => moderateReport('under_review')} className="px-3 py-2 rounded-lg bg-amber-600 text-white font-semibold cursor-pointer">Mark Under Review</button>
-                                        <button onClick={() => moderateReport('request_evidence')} className="px-3 py-2 rounded-lg bg-slate-700 text-white font-semibold cursor-pointer">Request Evidence</button>
-                                        <button onClick={() => moderateReport('disputed')} className="px-3 py-2 rounded-lg bg-orange-600 text-white font-semibold cursor-pointer">Mark Disputed</button>
-                                        <button onClick={() => moderateReport('reject')} className="px-3 py-2 rounded-lg bg-red-600 text-white font-semibold cursor-pointer">Reject</button>
+                                    <div className="flex flex-wrap gap-2.5">
+                                        <button onClick={() => moderateReport('approve_reviewed')} className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">Approve</button>
+                                        <button onClick={() => moderateReport('reject')} className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold cursor-pointer">Reject</button>
                                     </div>
                                 </div>
                             </div>
