@@ -68,7 +68,7 @@ class AuthController extends Controller
 
         $user = filter_var($id, FILTER_VALIDATE_EMAIL)
             ? User::where('email', strtolower($id))->first()
-            : User::where('phone', $id)->orWhere('phone', '+88'.$id)->first();
+            : User::where('name', $id)->orWhere('phone', $id)->orWhere('phone', '+88'.$id)->first();
 
         if (!$user || !Hash::check($validated['password'], $user->password)) {
             RateLimiter::hit($throttleKey, 900);
