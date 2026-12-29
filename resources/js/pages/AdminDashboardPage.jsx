@@ -125,52 +125,73 @@ export default function AdminDashboardPage() {
 
     if (!user || !user.is_staff) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-[#041521] via-[#072538] to-[#0b3b52] flex items-center justify-center p-4">
-                <div className="bg-white rounded-2xl max-w-md w-full p-8 shadow-2xl space-y-5">
-                    <div className="flex items-center gap-3">
-                        <div className="w-11 h-11 rounded-xl bg-slate-900 text-teal-400 flex items-center justify-center">
-                            <ShieldAlert className="w-6 h-6" />
+            <div className="min-h-screen bg-gradient-to-br from-[#03111c] via-[#062234] to-[#0a364c] flex items-center justify-center p-4 relative overflow-hidden">
+                <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-teal-500/15 blur-3xl pointer-events-none" />
+                <div className="absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none" />
+
+                <div className="relative bg-white/95 backdrop-blur-xl rounded-3xl max-w-md w-full p-8 sm:p-9 shadow-2xl border border-white/20 space-y-6">
+                    <div className="flex flex-col items-center text-center space-y-3">
+                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-slate-900 to-teal-900 text-teal-400 flex items-center justify-center shadow-lg ring-4 ring-teal-50">
+                            <ShieldAlert className="w-7 h-7" />
                         </div>
                         <div>
-                            <h1 className="text-lg font-bold text-slate-900">ScamCheck BD Admin</h1>
-                            <p className="text-xs text-slate-500">Authorized Staff & Moderator Portal</p>
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 text-[10px] font-bold uppercase tracking-wider mb-1.5">
+                                <Lock className="w-3 h-3" /> Secure Portal
+                            </span>
+                            <h1 className="text-xl font-extrabold text-slate-900 tracking-tight">ScamCheck BD Admin</h1>
+                            <p className="text-xs text-slate-500 mt-0.5">Authorized Staff &amp; Moderator Access Only</p>
                         </div>
                     </div>
 
                     {loginError && (
-                        <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
-                            {loginError}
+                        <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-semibold flex items-center gap-2">
+                            <AlertCircle className="w-4 h-4 shrink-0" />
+                            <span>{loginError}</span>
                         </div>
                     )}
 
-                    <form onSubmit={handleAdminLogin} className="space-y-3 text-xs">
-                        <input
-                            required
-                            type="text"
-                            placeholder="Admin Email or Phone *"
-                            value={adminEmail}
-                            onChange={(e) => setAdminEmail(e.target.value)}
-                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-600 focus:outline-none"
-                        />
-                        <input
-                            required
-                            type="password"
-                            placeholder="Password *"
-                            value={adminPassword}
-                            onChange={(e) => setAdminPassword(e.target.value)}
-                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-teal-600 focus:outline-none"
-                        />
+                    <form onSubmit={handleAdminLogin} className="space-y-4 text-xs">
+                        <div className="space-y-1.5">
+                            <label className="font-bold text-slate-700 block">Admin Email or Username</label>
+                            <div className="relative">
+                                <Users className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                                <input
+                                    required
+                                    type="text"
+                                    placeholder="admin"
+                                    value={adminEmail}
+                                    onChange={(e) => setAdminEmail(e.target.value)}
+                                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 focus:outline-none transition"
+                                />
+                            </div>
+                        </div>
+
+                        <div className="space-y-1.5">
+                            <label className="font-bold text-slate-700 block">Password</label>
+                            <div className="relative">
+                                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                                <input
+                                    required
+                                    type="password"
+                                    placeholder="••••••••"
+                                    value={adminPassword}
+                                    onChange={(e) => setAdminPassword(e.target.value)}
+                                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 focus:outline-none transition"
+                                />
+                            </div>
+                        </div>
+
                         <button
                             type="submit"
                             disabled={loginLoading}
-                            className="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm cursor-pointer"
+                            className="w-full py-3.5 rounded-xl bg-gradient-to-r from-slate-900 via-slate-800 to-teal-900 hover:from-slate-800 hover:to-teal-800 text-white font-bold text-sm shadow-md hover:shadow-lg transition cursor-pointer disabled:opacity-60"
                         >
                             {loginLoading ? 'Signing in...' : 'Sign In to Admin Panel'}
                         </button>
                     </form>
 
-                    <div className="text-center pt-2 border-t border-slate-100">
-                        <Link to="/" className="text-xs text-teal-700 font-semibold hover:underline">
+                    <div className="text-center pt-3 border-t border-slate-100">
+                        <Link to="/" className="text-xs text-teal-700 font-semibold hover:text-teal-800 hover:underline inline-flex items-center gap-1">
                             ← Back to Public Website
                         </Link>
                     </div>
