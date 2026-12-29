@@ -859,11 +859,23 @@ export default function AdminDashboardPage() {
                                     <h2 className="text-xl font-bold text-slate-900">{selectedReport.title}</h2>
                                 </div>
 
-                                <div className="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200/70">
                                     <div><strong>Entity:</strong> {selectedReport.entity_name}</div>
-                                    <div><strong>Phone:</strong> {selectedReport.phone_number || 'N/A'}</div>
-                                    <div><strong>MFS:</strong> {selectedReport.mfs_account_type} {selectedReport.mfs_account_number}</div>
+                                    <div><strong>Category:</strong> {selectedReport.category?.name_bn || selectedReport.category?.name_en || 'N/A'}</div>
+                                    <div><strong>Reported Phone:</strong> {selectedReport.phone_number || 'N/A'}</div>
+                                    <div><strong>MFS:</strong> {selectedReport.mfs_account_type || 'N/A'} {selectedReport.mfs_account_number || ''}</div>
                                     <div><strong>District:</strong> {selectedReport.district || 'N/A'}</div>
+                                    <div><strong>Incident Date:</strong> {selectedReport.incident_date || 'N/A'}</div>
+                                    <div><strong>Financial Loss:</strong> {selectedReport.financial_loss_bdt ? `৳ ${Number(selectedReport.financial_loss_bdt).toLocaleString()}` : 'N/A'}</div>
+                                    <div><strong>Facebook URL:</strong> {selectedReport.facebook_url ? <a href={selectedReport.facebook_url} target="_blank" rel="noreferrer" className="text-teal-700 hover:underline break-all">{selectedReport.facebook_url}</a> : 'N/A'}</div>
+                                    <div><strong>Website URL:</strong> {selectedReport.website_url ? <a href={selectedReport.website_url} target="_blank" rel="noreferrer" className="text-teal-700 hover:underline break-all">{selectedReport.website_url}</a> : 'N/A'}</div>
+                                </div>
+
+                                <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <div className="sm:col-span-3 text-[11px] font-bold text-amber-900 uppercase tracking-wider">Reporter Private Info (Admin Only — Hidden Publicly)</div>
+                                    <div><strong>Reporter Phone:</strong> {selectedReport.reporter_phone || 'N/A'}</div>
+                                    <div><strong>Reporter Email:</strong> {selectedReport.reporter_email || 'N/A'}</div>
+                                    <div><strong>Reporter Address:</strong> {selectedReport.location_details || 'N/A'}</div>
                                 </div>
 
                                 <p className="text-slate-700 leading-relaxed whitespace-pre-line">{selectedReport.description}</p>
