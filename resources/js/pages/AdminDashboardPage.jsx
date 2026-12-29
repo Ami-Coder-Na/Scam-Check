@@ -833,8 +833,7 @@ export default function AdminDashboardPage() {
                     </div>
 
                     {selectedReport && (
-                        <div className="fixed inset-0 z-50 bg-slate-100 overflow-y-auto p-4 sm:p-8 lg:pl-72">
-                            <div className="max-w-5xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5 text-xs">
+                        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 sm:p-8 space-y-5 text-xs">
                                 <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
                                     <button
                                         type="button"
@@ -905,7 +904,6 @@ export default function AdminDashboardPage() {
                                     </div>
                                 </div>
                             </div>
-                        </div>
                     )}
                 </div>
                 );
