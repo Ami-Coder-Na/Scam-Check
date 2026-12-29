@@ -82,27 +82,48 @@ export default function SubmitReportPage() {
 
     if (trackingId) {
         return (
-            <div className="max-w-xl mx-auto px-4 py-14 text-center">
-                <div className="bg-white rounded-2xl border border-emerald-200 p-8 shadow-sm">
-                    <CheckCircle2 className="w-14 h-14 text-emerald-600 mx-auto mb-3" />
-                    <h1 className="text-2xl font-bold text-slate-900 mb-2">
-                        {lang === 'bn' ? 'রিপোর্ট সফলভাবে জমা হয়েছে!' : 'Report Submitted Successfully!'}
-                    </h1>
-                    <p className="text-sm text-slate-600 mb-5">
-                        {lang === 'bn'
-                            ? 'আপনার রিপোর্টটি মডারেটর পর্যালোচনার জন্য জমা হয়েছে। নিচের ট্র্যাকিং আইডিটি সংরক্ষণ করুন:'
-                            : 'Your report has entered our moderation review queue. Save your tracking ID below:'}
-                    </p>
-                    <div className="bg-slate-900 text-teal-300 font-mono text-xl font-bold py-3 px-6 rounded-xl inline-block mb-6">
-                        {trackingId}
+            <div className="max-w-xl mx-auto px-4 py-14">
+                <div className="bg-white rounded-3xl border border-emerald-200 overflow-hidden shadow-lg">
+                    <div className="bg-gradient-to-r from-emerald-600 to-teal-700 px-6 py-8 text-center text-white">
+                        <div className="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center mx-auto mb-3 animate-float-slow">
+                            <CheckCircle2 className="w-10 h-10 text-white" />
+                        </div>
+                        <h1 className="text-2xl font-extrabold">
+                            {lang === 'bn' ? 'রিপোর্ট সফলভাবে জমা হয়েছে!' : 'Report Submitted Successfully!'}
+                        </h1>
+                        <p className="text-xs text-emerald-100 mt-1.5 max-w-md mx-auto">
+                            {lang === 'bn'
+                                ? 'আপনার রিপোর্টটি মডারেটর পর্যালোচনার জন্য জমা হয়েছে। নিচের ট্র্যাকিং আইডিটি সংরক্ষণ করুন।'
+                                : 'Your report has entered our moderation review queue. Save your tracking ID below.'}
+                        </p>
                     </div>
-                    <div className="flex justify-center gap-3">
-                        <Link to={`/track/${trackingId}`} className="px-5 py-2.5 rounded-xl bg-teal-700 text-white text-sm font-semibold">
-                            {lang === 'bn' ? 'অবস্থা ট্র্যাক করুন' : 'Track Status'}
-                        </Link>
-                        <Link to="/" className="px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold">
-                            {lang === 'bn' ? 'হোমে ফিরুন' : 'Back Home'}
-                        </Link>
+
+                    <div className="p-6 sm:p-8 text-center space-y-6">
+                        <div className="bg-slate-900 rounded-2xl p-4 inline-flex items-center gap-3 shadow-inner">
+                            <span className="text-teal-300 font-mono text-xl font-bold tracking-wider">{trackingId}</span>
+                            <button
+                                type="button"
+                                onClick={() => navigator.clipboard?.writeText(trackingId)}
+                                className="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold cursor-pointer"
+                            >
+                                {lang === 'bn' ? 'কপি' : 'Copy'}
+                            </button>
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-2 text-[11px] text-slate-600 bg-slate-50 rounded-xl p-3 border border-slate-100">
+                            <div><strong className="block text-slate-900">1. Submitted</strong>Pending Review</div>
+                            <div><strong className="block text-slate-900">2. Verification</strong>Moderator Check</div>
+                            <div><strong className="block text-slate-900">3. Published</strong>Public Alert</div>
+                        </div>
+
+                        <div className="flex justify-center gap-3">
+                            <Link to={`/track/${trackingId}`} className="px-6 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold shadow-xs">
+                                {lang === 'bn' ? 'অবস্থা ট্র্যাক করুন' : 'Track Status'}
+                            </Link>
+                            <Link to="/" className="px-6 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-semibold">
+                                {lang === 'bn' ? 'হোমে ফিরুন' : 'Back Home'}
+                            </Link>
+                        </div>
                     </div>
                 </div>
             </div>
