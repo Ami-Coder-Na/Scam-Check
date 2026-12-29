@@ -177,6 +177,7 @@ export default function AdminDashboardPage() {
     const openReport = async (id) => {
         const { data } = await api.get(`/admin/reports/${id}`);
         setSelectedReport(data.report);
+        setTab('reports');
     };
 
     const moderateReport = async (decision) => {
