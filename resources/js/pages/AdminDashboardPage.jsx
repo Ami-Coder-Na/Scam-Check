@@ -604,8 +604,8 @@ export default function AdminDashboardPage() {
                                                 </div>
                                                 <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
                                                     <div
-                                                        style={{ width: `${Math.max(4, Math.round((c.reports_count / maxCat) * 100))}%` }}
-                                                        className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-violet-500 transition-all"
+                                                        style={{ width: c.reports_count > 0 ? `${Math.round((c.reports_count / maxCat) * 100)}%` : '0%' }}
+                                                        className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-violet-500 transition-all duration-500"
                                                     />
                                                 </div>
                                             </div>
