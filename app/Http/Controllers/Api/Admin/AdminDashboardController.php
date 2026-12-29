@@ -251,4 +251,67 @@ class AdminDashboardController extends Controller
 
         return response()->json(['key' => $request->input('key'), 'url' => $url]);
     }
+
+    public function fetchUrlMeta(Request $request): JsonResponse
+    {
+        $request->validate(['url' => ['required', 'url', 'max:2000']]);
+        $url = $request->input('url');
+
+        try {
+            $resp = \Illuminate\Support\Facades\Http::timeout(10)
+                ->withHeaders(['User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36'])
+                ->get($url);
+
+            if (!$resp->successful()) {
+                return response()->json(['message' => 'Could not fetch URL (HTTP '.$resp->status().')'], 422);
+            }
+
+            $html = $resp->body();
+            $title = '';
+            $image = '';
+
+            if (preg_match('/<meta[^>]+property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']/i', $html, $m) ||
+                preg_match('/<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:title["\']/i', $html, $m) ||
+                preg_match('/<meta[^>]+name=["\']twitter:title["\'][^>]+content=["\']([^"\']+)["\']/i', $html, $m) ||
+                preg_match('/<title[^>]*>([^<]+)<\/title>/i', $html, $m)) {
+                $title = html_entity_decode(trim($m[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            }
+
+            if (preg_match('/<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']/i', $html, $m) ||
+                preg_match('/<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']/i', $html, $m) ||
+                preg_match('/<meta[^>]+name=["\']twitter:image["\'][^>]+content=["\']([^"\']+)["\']/i', $html, $m)) {
+                $image = html_entity_decode(trim($m[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            }
+
+            if ($image && !preg_match('/^https?:\/\//i', $image)) {
+                $parts = parse_url($url);
+                $base = ($parts['scheme'] ?? 'https').'://'.($parts['host'] ?? '');
+                $image = str_starts_with($image, '//') ? ($parts['scheme'] ?? 'https').':'.$image : $base.(str_starts_with($image, '/') ? '' : '/').$image;
+            }
+
+            $imageDataUrl = null;
+            if ($image) {
+                try {
+                    $imgResp = \Illuminate\Support\Facades\Http::timeout(8)
+                        ->withHeaders(['User-Agent' => 'Mozilla/5.0'])
+                        ->get($image);
+                    if ($imgResp->successful()) {
+                        $mime = $imgResp->header('Content-Type') ?: 'image/jpeg';
+                        $mime = explode(';', $mime)[0];
+                        $imageDataUrl = 'data:'.$mime.';base64,'.base64_encode($imgResp->body());
+                    }
+                } catch (\Throwable $e) {
+                    // Ignore image download error; still return title
+                }
+            }
+
+            return response()->json([
+                'title' => $title,
+                'image' => $image,
+                'image_data_url' => $imageDataUrl,
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json(['message' => 'Failed to fetch URL metadata: '.$e->getMessage()], 422);
+        }
+    }
 }

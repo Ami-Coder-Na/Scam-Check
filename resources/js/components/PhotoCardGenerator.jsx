@@ -1,12 +1,48 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Download, Image as ImageIcon, Link2 } from 'lucide-react';
+import { Download, Image as ImageIcon, Link2, Loader2, Sparkles } from 'lucide-react';
 
 export default function PhotoCardGenerator() {
     const canvasRef = useRef(null);
     const [title, setTitle] = useState('অনলাইনে অগ্রিম টাকা পাঠানোর আগে যাচাই করুন!');
-    const [newsUrl, setNewsUrl] = useState('https://scamcheckbd.org/news');
+    const [newsUrl, setNewsUrl] = useState('');
     const [badge, setBadge] = useState('সতর্কবার্তা • SCAM ALERT');
     const [bgImage, setBgImage] = useState(null);
+    const [fetching, setFetching] = useState(false);
+    const [fetchError, setFetchError] = useState('');
+
+    const fetchFromUrl = async (targetUrl) => {
+        const clean = (targetUrl ?? newsUrl).trim();
+        if (!/^https?:\/\/.+/i.test(clean)) {
+            setFetchError('সঠিক http/https URL দিন');
+            return;
+        }
+        setFetching(true);
+        setFetchError('');
+        try {
+            const token = localStorage.getItem('scamcheck_token');
+            const res = await fetch('/api/admin/fetch-url-meta', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                },
+                body: JSON.stringify({ url: clean }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || 'URL থেকে তথ্য আনা যায়নি');
+            if (data.title) setTitle(data.title);
+            if (data.image_data_url) {
+                const img = new Image();
+                img.onload = () => setBgImage(img);
+                img.src = data.image_data_url;
+            }
+        } catch (err) {
+            setFetchError(err?.message || 'URL থেকে তথ্য আনা যায়নি');
+        } finally {
+            setFetching(false);
+        }
+    };
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -129,7 +165,30 @@ export default function PhotoCardGenerator() {
                 </div>
                 <div className="space-y-1">
                     <label className="font-semibold text-slate-700 block inline-flex items-center gap-1"><Link2 className="w-3.5 h-3.5" /> News / Report URL</label>
-                    <input value={newsUrl} onChange={(e) => setNewsUrl(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
+                    <div className="flex gap-2">
+                        <input
+                            value={newsUrl}
+                            placeholder="https://example.com/news/..."
+                            onChange={(e) => setNewsUrl(e.target.value)}
+                            onPaste={(e) => {
+                                const pasted = e.clipboardData.getData('text');
+                                if (/^https?:\/\/.+/i.test(pasted.trim())) {
+                                    setTimeout(() => fetchFromUrl(pasted.trim()), 50);
+                                }
+                            }}
+                            className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200"
+                        />
+                        <button
+                            type="button"
+                            disabled={fetching}
+                            onClick={() => fetchFromUrl()}
+                            className="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                        >
+                            {fetching ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+                            {fetching ? 'Fetching...' : 'Fetch'}
+                        </button>
+                    </div>
+                    {fetchError && <p className="text-[11px] text-rose-600 font-medium">{fetchError}</p>}
                 </div>
                 <div className="space-y-1">
                     <label className="font-semibold text-slate-700 block">Background Image (Optional)</label>
