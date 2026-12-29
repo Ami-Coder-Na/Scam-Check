@@ -207,17 +207,26 @@ export default function PhotoCardGenerator() {
                 </div>
                 <button
                     type="button"
+                    disabled={fetching}
+                    onClick={() => (newsUrl.trim() ? fetchFromUrl() : null)}
+                    className="w-full py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                    {fetching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                    {fetching ? 'Generating...' : 'Generate Photo Card'}
+                </button>
+            </div>
+
+            <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 flex flex-col items-center gap-4 shadow-2xs">
+                <div className="text-xs font-semibold text-slate-500">Live 1:1 Poster Preview</div>
+                <canvas ref={canvasRef} className="w-full max-w-[460px] aspect-square rounded-2xl shadow-lg border border-slate-200" />
+                <button
+                    type="button"
                     onClick={handleDownload}
-                    className="w-full py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full max-w-[460px] py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                     <Download className="w-4 h-4" />
                     Download 1:1 JPEG (1080×1080)
                 </button>
-            </div>
-
-            <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 flex flex-col items-center shadow-2xs">
-                <div className="text-xs font-semibold text-slate-500 mb-3">Live 1:1 Poster Preview</div>
-                <canvas ref={canvasRef} className="w-full max-w-[460px] aspect-square rounded-2xl shadow-lg border border-slate-200" />
             </div>
         </div>
     );
