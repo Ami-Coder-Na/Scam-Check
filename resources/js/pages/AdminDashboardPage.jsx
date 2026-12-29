@@ -571,19 +571,16 @@ export default function AdminDashboardPage() {
                                     return <p className="text-xs text-slate-400">No district data available yet.</p>;
                                 }
                                 return (
-                                    <div className="space-y-3">
+                                    <div className="grid grid-cols-2 gap-3">
                                         {districts.map((d, idx) => (
-                                            <div key={idx} className="space-y-1">
-                                                <div className="flex items-center justify-between text-xs">
-                                                    <span className="font-semibold text-slate-800">{d.district}</span>
-                                                    <span className="font-bold text-teal-700">{d.total}</span>
+                                            <div key={idx} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+                                                <div>
+                                                    <div className="text-[10px] font-bold text-slate-400 uppercase">#{idx + 1} District</div>
+                                                    <div className="text-xs font-bold text-slate-900 mt-0.5">{d.district}</div>
                                                 </div>
-                                                <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                                                    <div
-                                                        style={{ width: `${Math.max(4, Math.round((d.total / maxDistrict) * 100))}%` }}
-                                                        className="h-full rounded-full bg-gradient-to-r from-teal-600 to-emerald-500 transition-all"
-                                                    />
-                                                </div>
+                                                <span className="px-2.5 py-1 rounded-lg bg-teal-600 text-white text-xs font-bold">
+                                                    {d.total}
+                                                </span>
                                             </div>
                                         ))}
                                     </div>
@@ -1048,19 +1045,16 @@ export default function AdminDashboardPage() {
                                     return <p className="text-xs text-slate-400">No district data available yet.</p>;
                                 }
                                 return (
-                                    <div className="space-y-3">
+                                    <div className="grid grid-cols-2 gap-3">
                                         {districts.map((d, idx) => (
-                                            <div key={idx} className="space-y-1">
-                                                <div className="flex items-center justify-between text-xs">
-                                                    <span className="font-semibold text-slate-800">{d.district}</span>
-                                                    <span className="font-bold text-teal-700">{d.total}</span>
+                                            <div key={idx} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+                                                <div>
+                                                    <div className="text-[10px] font-bold text-slate-400 uppercase">#{idx + 1} District</div>
+                                                    <div className="text-xs font-bold text-slate-900 mt-0.5">{d.district}</div>
                                                 </div>
-                                                <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                                                    <div
-                                                        style={{ width: `${Math.max(4, Math.round((d.total / maxDistrict) * 100))}%` }}
-                                                        className="h-full rounded-full bg-gradient-to-r from-teal-600 to-emerald-500 transition-all"
-                                                    />
-                                                </div>
+                                                <span className="px-2.5 py-1 rounded-lg bg-teal-600 text-white text-xs font-bold">
+                                                    {d.total}
+                                                </span>
                                             </div>
                                         ))}
                                     </div>
@@ -1142,19 +1136,16 @@ export default function AdminDashboardPage() {
                                     return <p className="text-xs text-slate-400">No district data available yet.</p>;
                                 }
                                 return (
-                                    <div className="space-y-3">
+                                    <div className="grid grid-cols-2 gap-3">
                                         {districts.map((d, idx) => (
-                                            <div key={idx} className="space-y-1">
-                                                <div className="flex items-center justify-between text-xs">
-                                                    <span className="font-semibold text-slate-800">{d.district}</span>
-                                                    <span className="font-bold text-teal-700">{d.total}</span>
+                                            <div key={idx} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+                                                <div>
+                                                    <div className="text-[10px] font-bold text-slate-400 uppercase">#{idx + 1} District</div>
+                                                    <div className="text-xs font-bold text-slate-900 mt-0.5">{d.district}</div>
                                                 </div>
-                                                <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                                                    <div
-                                                        style={{ width: `${Math.max(4, Math.round((d.total / maxDistrict) * 100))}%` }}
-                                                        className="h-full rounded-full bg-gradient-to-r from-teal-600 to-emerald-500 transition-all"
-                                                    />
-                                                </div>
+                                                <span className="px-2.5 py-1 rounded-lg bg-teal-600 text-white text-xs font-bold">
+                                                    {d.total}
+                                                </span>
                                             </div>
                                         ))}
                                     </div>
