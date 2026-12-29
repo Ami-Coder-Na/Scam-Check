@@ -784,7 +784,21 @@ export default function AdminDashboardPage() {
                                                 </td>
                                                 <td className="py-3 px-2 text-slate-600">{r.district || '—'}</td>
                                                 <td className="py-3 px-2 font-semibold text-slate-800">৳{(r.loss_amount_bdt || 0).toLocaleString()}</td>
-                                                <td className="py-3 px-2"><StatusBadge status={r.status} /></td>
+                                                <td className="py-3 px-2">
+                                                    {r.is_public ? (
+                                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                                            Approved
+                                                        </span>
+                                                    ) : ['rejected', 'removed'].includes(r.status) ? (
+                                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-800 border border-red-200">
+                                                            Rejected
+                                                        </span>
+                                                    ) : (
+                                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                                                            Pending
+                                                        </span>
+                                                    )}
+                                                </td>
                                                 <td className="py-3 px-2 text-right">
                                                     <div className="inline-flex items-center gap-1.5">
                                                         <button
@@ -952,7 +966,21 @@ export default function AdminDashboardPage() {
                                                 </td>
                                                 <td className="py-3 px-2 text-slate-600">{r.district || '—'}</td>
                                                 <td className="py-3 px-2 font-semibold text-slate-800">৳{(r.loss_amount_bdt || 0).toLocaleString()}</td>
-                                                <td className="py-3 px-2"><StatusBadge status={r.status} /></td>
+                                                <td className="py-3 px-2">
+                                                    {r.is_public ? (
+                                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                                            Approved
+                                                        </span>
+                                                    ) : ['rejected', 'removed'].includes(r.status) ? (
+                                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-800 border border-red-200">
+                                                            Rejected
+                                                        </span>
+                                                    ) : (
+                                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                                                            Pending
+                                                        </span>
+                                                    )}
+                                                </td>
                                                 <td className="py-3 px-2 text-right">
                                                     <button
                                                         type="button"
