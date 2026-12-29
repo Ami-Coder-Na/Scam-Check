@@ -756,6 +756,7 @@ export default function AdminDashboardPage() {
                                         <th className="py-2.5 px-2">District</th>
                                         <th className="py-2.5 px-2">Loss (BDT)</th>
                                         <th className="py-2.5 px-2">Status</th>
+                                        <th className="py-2.5 px-2">Date & Time</th>
                                         <th className="py-2.5 px-2 text-right">Action</th>
                                     </tr>
                                 </thead>
@@ -798,6 +799,9 @@ export default function AdminDashboardPage() {
                                                             Pending
                                                         </span>
                                                     )}
+                                                </td>
+                                                <td className="py-3 px-2 text-slate-500 whitespace-nowrap">
+                                                    {new Date(r.created_at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}
                                                 </td>
                                                 <td className="py-3 px-2 text-right">
                                                     <div className="inline-flex items-center gap-1.5">
@@ -950,6 +954,7 @@ export default function AdminDashboardPage() {
                                         <th className="py-2.5 px-2">District</th>
                                         <th className="py-2.5 px-2">Loss (BDT)</th>
                                         <th className="py-2.5 px-2">Status</th>
+                                        <th className="py-2.5 px-2">Date & Time</th>
                                         <th className="py-2.5 px-2 text-right">Action</th>
                                     </tr>
                                 </thead>
@@ -980,6 +985,9 @@ export default function AdminDashboardPage() {
                                                             Pending
                                                         </span>
                                                     )}
+                                                </td>
+                                                <td className="py-3 px-2 text-slate-500 whitespace-nowrap">
+                                                    {new Date(r.created_at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}
                                                 </td>
                                                 <td className="py-3 px-2 text-right">
                                                     <button
@@ -1288,6 +1296,7 @@ export default function AdminDashboardPage() {
                                         <th className="py-2.5 px-2">Email</th>
                                         <th className="py-2.5 px-2">Roles</th>
                                         <th className="py-2.5 px-2">Status</th>
+                                        <th className="py-2.5 px-2">Date & Time</th>
                                         <th className="py-2.5 px-2 text-right">Action</th>
                                     </tr>
                                 </thead>
