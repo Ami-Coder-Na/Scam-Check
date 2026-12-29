@@ -74,31 +74,20 @@ class RolePermissionSeeder extends Seeder
 
         $roles['super_admin']->permissions()->sync(array_values($permIds));
 
+        User::where('email', 'moderator@scamcheckbd.org')->forceDelete();
+
         $superAdmin = User::updateOrCreate(
-            ['email' => 'superadmin@scamcheckbd.org'],
+            ['email' => 'admin@scamcheckbd.org'],
             [
-                'name' => 'System Super Admin',
-                'password' => Hash::make('ScamCheck@2026!'),
+                'name' => 'admin',
+                'password' => Hash::make('123456'),
                 'phone' => '+8801700000001',
                 'locale' => 'bn',
                 'is_active' => true,
                 'email_verified_at' => now(),
             ]
         );
-        $superAdmin->roles()->syncWithoutDetaching([$roles['super_admin']->id]);
-
-        $moderator = User::updateOrCreate(
-            ['email' => 'moderator@scamcheckbd.org'],
-            [
-                'name' => 'Trust & Safety Moderator',
-                'password' => Hash::make('Moderator@2026!'),
-                'phone' => '+8801700000002',
-                'locale' => 'bn',
-                'is_active' => true,
-                'email_verified_at' => now(),
-            ]
-        );
-        $moderator->roles()->syncWithoutDetaching([$roles['moderator']->id]);
+        $superAdmin->roles()->sync([$roles['super_admin']->id]);
 
         $demoUser = User::updateOrCreate(
             ['email' => 'citizen@scamcheckbd.org'],
