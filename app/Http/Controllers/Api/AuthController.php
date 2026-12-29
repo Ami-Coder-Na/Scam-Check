@@ -6,10 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\ImageOptimizerService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
@@ -139,6 +142,32 @@ class AuthController extends Controller
         return response()->json(['message' => 'Password updated successfully.']);
     }
 
+    public function uploadAvatar(Request $request, ImageOptimizerService $optimizer): JsonResponse
+    {
+        $request->validate([
+            'avatar' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        $user = $request->user();
+        $file = $request->file('avatar');
+        $path = Storage::disk('public')->putFileAs(
+            'avatars',
+            $file,
+            'user-'.$user->id.'-'.Str::random(6).'.'.$file->extension()
+        );
+
+        if ($path) {
+            $abs = Storage::disk('public')->path($path);
+            $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($abs);
+            if (is_string($mime) && str_starts_with($mime, 'image/')) {
+                $optimizer->optimize($abs, $mime);
+            }
+            $user->update(['avatar_url' => '/storage/'.$path]);
+        }
+
+        return response()->json(['user' => $this->formatUser($user->load('roles'))]);
+    }
+
     private function formatUser(User $user): array
     {
         return [
@@ -147,6 +176,7 @@ class AuthController extends Controller
             'email' => $user->email,
             'phone' => $user->phone,
             'locale' => $user->locale,
+            'avatar_url' => $user->avatar_url,
             'is_active' => $user->is_active,
             'roles' => $user->roles->pluck('name')->values(),
             'is_staff' => $user->isStaff(),
