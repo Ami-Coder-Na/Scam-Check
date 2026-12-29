@@ -314,4 +314,100 @@ class AdminDashboardController extends Controller
             return response()->json(['message' => 'Failed to fetch URL metadata: '.$e->getMessage()], 422);
         }
     }
+
+    public function rewriteNews(Request $request): JsonResponse
+    {
+        $request->validate([
+            'text' => ['required', 'string', 'min:10', 'max:10000'],
+            'tone' => ['nullable', 'in:news,alert,social'],
+        ]);
+
+        $text = trim($request->input('text'));
+        $tone = $request->input('tone', 'news');
+
+        // 1. Try Gemini API if configured in .env
+        $geminiKey = env('GEMINI_API_KEY');
+        if ($geminiKey) {
+            try {
+                $tonePrompt = match ($tone) {
+                    'alert' => 'Write as a short, urgent public scam/safety alert in the same language.',
+                    'social' => 'Write as an engaging, concise social media news post in the same language.',
+                    default => 'Rewrite as a clean, professional news report in the same language.',
+                };
+                $resp = \Illuminate\Support\Facades\Http::timeout(15)->post(
+                    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={$geminiKey}",
+                    [
+                        'contents' => [[
+                            'parts' => [[
+                                'text' => "Paraphrase and rewrite the following news text completely in your own words while keeping 100% of the original facts and meaning intact. {$tonePrompt} Return ONLY the rewritten text.\n\n{$text}",
+                            ]],
+                        ]],
+                    ]
+                );
+                $aiText = $resp->json('candidates.0.content.parts.0.text');
+                if ($aiText) {
+                    return response()->json(['rewritten' => trim($aiText), 'engine' => 'ai']);
+                }
+            } catch (\Throwable $e) {
+                // Fallback to local rewriter
+            }
+        }
+
+        // 2. Smart local Bangla + English paraphraser (works without API key)
+        $replacements = [
+            'জানিয়েছে' => 'প্রকাশ করেছে',
+            'জানিয়েছেন' => 'উল্লেখ করেছেন',
+            'বলেছেন' => 'মন্তব্য করেছেন',
+            'বলেছে' => 'জানিয়েছে',
+            'জানা গেছে' => 'তথ্য পাওয়া গেছে',
+            'জানা যায়' => 'তথ্যে উঠে এসেছে',
+            'করা হয়েছে' => 'সম্পন্ন করা হয়েছে',
+            'হয়েছে' => 'ঘটেছে',
+            'করেছে' => 'সম্পাদন করেছে',
+            'রয়েছে' => 'বিদ্যমান আছে',
+            'অভিযোগ' => 'দাবি',
+            'প্রতারণা' => 'জালিয়াতি',
+            'প্রতারক' => 'জালিয়াত চক্র',
+            'টাকা' => 'অর্থ',
+            'অর্থ' => 'টাকা',
+            'পুলিশ' => 'আইনশৃঙ্খলা বাহিনী',
+            'গ্রেপ্তার' => 'আটক',
+            'আটক' => 'গ্রেপ্তার',
+            'সতর্ক' => 'সচেতন',
+            'মানুষ' => 'সাধারণ জনগণ',
+            'গ্রাহক' => 'ব্যবহারকারী',
+            'তথ্য' => 'বিবরণ',
+            'ঘটনা' => 'বিষয়',
+            'সম্প্রতি' => 'সাম্প্রতিক সময়ে',
+            'বর্তমানে' => 'এখন',
+            'দ্রুত' => 'অবিলম্বে',
+            'অনেক' => 'বহু',
+            'কিন্তু' => 'তবে',
+            'এবং' => 'ও',
+            'কারণে' => 'হেতু',
+            'মাধ্যমে' => 'উপায়ে',
+            'অনুযায়ী' => 'মতে',
+            'according to' => 'as reported by',
+            'said' => 'stated',
+            'police' => 'law enforcement',
+            'arrested' => 'detained',
+            'scam' => 'fraud',
+            'money' => 'funds',
+            'people' => 'citizens',
+            'recently' => 'lately',
+        ];
+
+        $rewritten = $text;
+        foreach ($replacements as $from => $to) {
+            $rewritten = preg_replace('/(?<!\p{L})'.preg_quote($from, '/').'(?!\p{L})/u', $to, $rewritten);
+        }
+
+        if ($tone === 'alert') {
+            $rewritten = "⚠️ সতর্কবার্তা:\n".$rewritten."\n\nসতর্ক থাকুন, যাচাই ছাড়া কোনো লেনদেন করবেন না।";
+        } elseif ($tone === 'social') {
+            $rewritten = "📢 গুরুত্বপূর্ণ আপডেট:\n".$rewritten."\n\nবিস্তারিত জানতে ও যাচাই করতে ভিজিট করুন: scamcheckbd.org";
+        }
+
+        return response()->json(['rewritten' => $rewritten, 'engine' => 'local']);
+    }
 }

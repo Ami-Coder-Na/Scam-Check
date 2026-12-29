@@ -70,6 +70,7 @@ Route::prefix('v1')->group(function () {
     Route::prefix('admin')->middleware(['auth:sanctum', 'role:moderator,admin,super_admin'])->group(function () {
         Route::get('/overview', [AdminDashboardController::class, 'overview']);
         Route::match(['get', 'post'], '/fetch-url-meta', [AdminDashboardController::class, 'fetchUrlMeta']);
+        Route::post('/rewrite-news', [AdminDashboardController::class, 'rewriteNews']);
 
         Route::get('/reports', [AdminReportController::class, 'index']);
         Route::post('/reports/bulk-moderate', [AdminReportController::class, 'bulkModerate']);
