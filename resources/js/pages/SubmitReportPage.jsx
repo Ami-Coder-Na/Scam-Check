@@ -110,6 +110,7 @@ export default function SubmitReportPage() {
     }
 
     const inputCls = 'w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-teal-500 focus:outline-none text-xs';
+    const labelCls = 'block text-xs font-semibold text-slate-700 mb-1.5';
 
     return (
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
@@ -128,61 +129,94 @@ export default function SubmitReportPage() {
 
             <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
                 {/* 1. Core Info */}
-                <div className="space-y-3">
-                    <input
-                        required
-                        placeholder={lang === 'bn' ? 'রিপোর্টের শিরোনাম (যেমন: XYZ Shop অগ্রিম টাকা নিয়ে পণ্য দেয়নি) *' : 'Report Title *'}
-                        value={form.title}
-                        onChange={(e) => setForm({ ...form, title: e.target.value })}
-                        className={inputCls}
-                    />
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-4">
+                    <div>
+                        <label className={labelCls}>
+                            {lang === 'bn' ? 'রিপোর্টের শিরোনাম *' : 'Report Title *'}
+                        </label>
                         <input
                             required
-                            placeholder={lang === 'bn' ? 'অভিযুক্ত ব্যক্তি / পেজ / প্রতিষ্ঠানের নাম *' : 'Entity / Shop / Person Name *'}
-                            value={form.entity_name}
-                            onChange={(e) => setForm({ ...form, entity_name: e.target.value })}
+                            placeholder={lang === 'bn' ? 'যেমন: XYZ Shop অগ্রিম টাকা নিয়ে পণ্য দেয়নি' : 'e.g. XYZ Shop took advance payment'}
+                            value={form.title}
+                            onChange={(e) => setForm({ ...form, title: e.target.value })}
                             className={inputCls}
                         />
-                        <select
-                            required
-                            value={form.category_id}
-                            onChange={(e) => setForm({ ...form, category_id: e.target.value })}
-                            className={inputCls}
-                        >
-                            {categories.map((c) => (
-                                <option key={c.id} value={c.id}>{lang === 'bn' ? c.name_bn : c.name_en}</option>
-                            ))}
-                        </select>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <input
-                            placeholder={lang === 'bn' ? 'ফোন / bKash / Nagad নম্বর' : 'Phone / MFS Number'}
-                            value={form.phone_number}
-                            onChange={(e) => setForm({ ...form, phone_number: e.target.value })}
-                            className={inputCls}
-                        />
-                        <input
-                            placeholder={lang === 'bn' ? 'ফেসবুক বা ওয়েবসাইট লিংক' : 'Facebook or Website URL'}
-                            value={form.facebook_url}
-                            onChange={(e) => setForm({ ...form, facebook_url: e.target.value })}
-                            className={inputCls}
-                        />
-                        <input
-                            placeholder={lang === 'bn' ? 'জেলা (যেমন: Dhaka)' : 'District (e.g. Dhaka)'}
-                            value={form.district}
-                            onChange={(e) => setForm({ ...form, district: e.target.value })}
-                            className={inputCls}
-                        />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label className={labelCls}>
+                                {lang === 'bn' ? 'অভিযুক্ত ব্যক্তি / পেজ / প্রতিষ্ঠানের নাম *' : 'Entity / Shop / Person Name *'}
+                            </label>
+                            <input
+                                required
+                                placeholder={lang === 'bn' ? 'নাম লিখুন' : 'Enter name'}
+                                value={form.entity_name}
+                                onChange={(e) => setForm({ ...form, entity_name: e.target.value })}
+                                className={inputCls}
+                            />
+                        </div>
+                        <div>
+                            <label className={labelCls}>
+                                {lang === 'bn' ? 'প্রতারণার ধরন / ক্যাটাগরি *' : 'Scam Category *'}
+                            </label>
+                            <select
+                                required
+                                value={form.category_id}
+                                onChange={(e) => setForm({ ...form, category_id: e.target.value })}
+                                className={inputCls}
+                            >
+                                {categories.map((c) => (
+                                    <option key={c.id} value={c.id}>{lang === 'bn' ? c.name_bn : c.name_en}</option>
+                                ))}
+                            </select>
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label className={labelCls}>
+                                {lang === 'bn' ? 'অভিযুক্তের ফোন / bKash / Nagad নম্বর' : 'Reported Phone / MFS'}
+                            </label>
+                            <input
+                                placeholder="017XXXXXXXX"
+                                value={form.phone_number}
+                                onChange={(e) => setForm({ ...form, phone_number: e.target.value })}
+                                className={inputCls}
+                            />
+                        </div>
+                        <div>
+                            <label className={labelCls}>
+                                {lang === 'bn' ? 'ফেসবুক পেজ বা প্রোফাইল লিংক' : 'Facebook URL'}
+                            </label>
+                            <input
+                                placeholder="https://facebook.com/..."
+                                value={form.facebook_url}
+                                onChange={(e) => setForm({ ...form, facebook_url: e.target.value })}
+                                className={inputCls}
+                            />
+                        </div>
+                        <div>
+                            <label className={labelCls}>
+                                {lang === 'bn' ? 'জেলা' : 'District'}
+                            </label>
+                            <input
+                                placeholder={lang === 'bn' ? 'যেমন: Dhaka' : 'e.g. Dhaka'}
+                                value={form.district}
+                                onChange={(e) => setForm({ ...form, district: e.target.value })}
+                                className={inputCls}
+                            />
+                        </div>
                     </div>
                 </div>
 
                 {/* 3. Description */}
                 <div>
+                    <label className={labelCls}>
+                        {lang === 'bn' ? 'ঘটনার বিস্তারিত বিবরণ (ন্যূনতম ২০ অক্ষর) *' : 'Incident Description (min 20 characters) *'}
+                    </label>
                     <textarea
                         required
                         rows={4}
-                        placeholder={lang === 'bn' ? 'কী ঘটেছিল সংক্ষেপে বিস্তারিত লিখুন (ন্যূনতম ২০ অক্ষর) *' : 'Describe what happened (min 20 characters) *'}
+                        placeholder={lang === 'bn' ? 'কী ঘটেছিল সংক্ষেপে বিস্তারিত লিখুন...' : 'Describe what happened...'}
                         value={form.description}
                         onChange={(e) => setForm({ ...form, description: e.target.value })}
                         className={inputCls}
@@ -268,28 +302,43 @@ export default function SubmitReportPage() {
                                 : '🔒 Privacy Guarantee: Your phone, email, and address will NEVER be shown to any public user. They remain strictly hidden.'}
                         </p>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <input
-                            required
-                            placeholder={lang === 'bn' ? 'আপনার ফোন নম্বর *' : 'Your Phone Number *'}
-                            value={form.reporter_phone}
-                            onChange={(e) => setForm({ ...form, reporter_phone: e.target.value })}
-                            className={inputCls}
-                        />
-                        <input
-                            type="email"
-                            placeholder={lang === 'bn' ? 'আপনার ইমেইল (ঐচ্ছিক)' : 'Your Email (optional)'}
-                            value={form.reporter_email}
-                            onChange={(e) => setForm({ ...form, reporter_email: e.target.value })}
-                            className={inputCls}
-                        />
-                        <input
-                            required
-                            placeholder={lang === 'bn' ? 'আপনার ঠিকানা / এলাকা *' : 'Your Address / Location *'}
-                            value={form.location_details}
-                            onChange={(e) => setForm({ ...form, location_details: e.target.value })}
-                            className={inputCls}
-                        />
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label className={labelCls}>
+                                {lang === 'bn' ? 'আপনার ফোন নম্বর *' : 'Your Phone Number *'}
+                            </label>
+                            <input
+                                required
+                                placeholder="017XXXXXXXX"
+                                value={form.reporter_phone}
+                                onChange={(e) => setForm({ ...form, reporter_phone: e.target.value })}
+                                className={inputCls}
+                            />
+                        </div>
+                        <div>
+                            <label className={labelCls}>
+                                {lang === 'bn' ? 'আপনার ইমেইল (ঐচ্ছিক)' : 'Your Email (optional)'}
+                            </label>
+                            <input
+                                type="email"
+                                placeholder="name@example.com"
+                                value={form.reporter_email}
+                                onChange={(e) => setForm({ ...form, reporter_email: e.target.value })}
+                                className={inputCls}
+                            />
+                        </div>
+                        <div>
+                            <label className={labelCls}>
+                                {lang === 'bn' ? 'আপনার ঠিকানা / এলাকা *' : 'Your Address / Location *'}
+                            </label>
+                            <input
+                                required
+                                placeholder={lang === 'bn' ? 'ঠিকানা লিখুন' : 'Enter address'}
+                                value={form.location_details}
+                                onChange={(e) => setForm({ ...form, location_details: e.target.value })}
+                                className={inputCls}
+                            />
+                        </div>
                     </div>
                 </div>
 
