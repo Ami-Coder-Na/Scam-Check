@@ -639,6 +639,8 @@ export default function AdminDashboardPage() {
 
                 return (
                 <div className="space-y-6">
+                    {!selectedReport && (
+                    <>
                     <div className="flex flex-wrap gap-2">
                         {[
                             { val: '', label: 'All Reports' },
@@ -831,6 +833,8 @@ export default function AdminDashboardPage() {
                             </div>
                         </div>
                     </div>
+                    </>
+                    )}
 
                     {selectedReport && (
                         <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 sm:p-8 space-y-5 text-xs">
