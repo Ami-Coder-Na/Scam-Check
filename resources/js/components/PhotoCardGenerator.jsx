@@ -84,10 +84,13 @@ export default function PhotoCardGenerator() {
                     ctx.clip();
                 }
                 if (bgImage) {
-                    const scale = Math.max(w / bgImage.width, h / bgImage.height);
-                    const dw = bgImage.width * scale;
-                    const dh = bgImage.height * scale;
-                    ctx.drawImage(bgImage, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+                    // Crop bottom 13% to remove baked-in newspaper og:image watermark bars
+                    const srcW = bgImage.width;
+                    const srcH = bgImage.height * 0.87;
+                    const scale = Math.max(w / srcW, h / srcH);
+                    const dw = srcW * scale;
+                    const dh = srcH * scale;
+                    ctx.drawImage(bgImage, 0, 0, srcW, srcH, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
                 } else {
                     const g = ctx.createLinearGradient(x, y, x + w, y + h);
                     g.addColorStop(0, '#0f172a');
@@ -153,13 +156,14 @@ export default function PhotoCardGenerator() {
                 drawCoverPhoto(0, 0, size, 540);
 
                 // Top-left badge
+                ctx.font = 'bold 22px "Noto Sans Bengali", sans-serif';
+                const bW = Math.min(520, Math.max(180, ctx.measureText(badge).width + 44));
                 ctx.fillStyle = '#e11d48';
                 ctx.beginPath();
-                ctx.roundRect(44, 44, 240, 46, 12);
+                ctx.roundRect(44, 44, bW, 46, 12);
                 ctx.fill();
                 ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 22px "Noto Sans Bengali", sans-serif';
-                ctx.fillText(badge.slice(0, 22), 64, 74);
+                ctx.fillText(badge, 66, 74);
 
                 const lines = wrapText(title, size - 120, 'bold 46px "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif');
                 let y = 625;
