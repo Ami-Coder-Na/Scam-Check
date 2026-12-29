@@ -69,7 +69,7 @@ Route::prefix('v1')->group(function () {
     // Moderator / Admin / Super Admin Routes
     Route::prefix('admin')->middleware(['auth:sanctum', 'role:moderator,admin,super_admin'])->group(function () {
         Route::get('/overview', [AdminDashboardController::class, 'overview']);
-        Route::post('/fetch-url-meta', [AdminDashboardController::class, 'fetchUrlMeta']);
+        Route::match(['get', 'post'], '/fetch-url-meta', [AdminDashboardController::class, 'fetchUrlMeta']);
 
         Route::get('/reports', [AdminReportController::class, 'index']);
         Route::post('/reports/bulk-moderate', [AdminReportController::class, 'bulkModerate']);
