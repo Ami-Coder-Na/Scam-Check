@@ -812,13 +812,6 @@ export default function AdminDashboardPage() {
                                                         >
                                                             Details
                                                         </button>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => openReport(r.id)}
-                                                            className="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold cursor-pointer"
-                                                        >
-                                                            Review
-                                                        </button>
                                                     </div>
                                                 </td>
                                             </tr>
