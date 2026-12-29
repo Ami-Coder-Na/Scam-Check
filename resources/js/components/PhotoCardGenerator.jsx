@@ -6,6 +6,7 @@ export default function PhotoCardGenerator() {
     const [title, setTitle] = useState('অনলাইনে অগ্রিম টাকা পাঠানোর আগে যাচাই করুন!');
     const [newsUrl, setNewsUrl] = useState('');
     const [badge, setBadge] = useState('সতর্কবার্তা • SCAM ALERT');
+    const [template, setTemplate] = useState('breaking_tv');
     const [bgImage, setBgImage] = useState(null);
     const [fetching, setFetching] = useState(false);
     const [fetchError, setFetchError] = useState('');
@@ -53,129 +54,220 @@ export default function PhotoCardGenerator() {
         canvas.height = size;
 
         const draw = () => {
-            // Base dark canvas
-            ctx.fillStyle = '#061826';
-            ctx.fillRect(0, 0, size, size);
-
-            const photoHeight = bgImage ? 590 : 0;
-
-            if (bgImage) {
-                // Crisp full-brightness news photo in top 590px
-                ctx.save();
-                ctx.beginPath();
-                ctx.rect(0, 0, size, photoHeight);
-                ctx.clip();
-                const scale = Math.max(size / bgImage.width, photoHeight / bgImage.height);
-                const w = bgImage.width * scale;
-                const h = bgImage.height * scale;
-                ctx.drawImage(bgImage, (size - w) / 2, (photoHeight - h) / 2, w, h);
-
-                // Subtle bottom fade into the dark brand panel
-                const photoFade = ctx.createLinearGradient(0, photoHeight - 160, 0, photoHeight);
-                photoFade.addColorStop(0, 'rgba(6, 24, 38, 0)');
-                photoFade.addColorStop(1, 'rgba(6, 24, 38, 1)');
-                ctx.fillStyle = photoFade;
-                ctx.fillRect(0, photoHeight - 160, size, 160);
-                ctx.restore();
-            } else {
-                const grad = ctx.createLinearGradient(0, 0, size, size);
-                grad.addColorStop(0, '#041521');
-                grad.addColorStop(0.55, '#072538');
-                grad.addColorStop(1, '#0d9488');
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, size, size);
-            }
-
-            // Bottom brand panel gradient
-            if (bgImage) {
-                const panelGrad = ctx.createLinearGradient(0, photoHeight, 0, size);
-                panelGrad.addColorStop(0, '#061826');
-                panelGrad.addColorStop(1, '#04111b');
-                ctx.fillStyle = panelGrad;
-                ctx.fillRect(0, photoHeight, size, size - photoHeight);
-            }
-
-            // Top-left Brand Pill
-            ctx.fillStyle = 'rgba(13, 148, 136, 0.95)';
-            ctx.beginPath();
-            ctx.roundRect(48, 44, 270, 52, 14);
-            ctx.fill();
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 25px "Plus Jakarta Sans", "Noto Sans Bengali", sans-serif';
-            ctx.fillText('ScamCheck BD', 76, 78);
-
-            // Top-right Date Pill
-            const todayStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-            ctx.fillStyle = 'rgba(6, 24, 38, 0.8)';
-            ctx.beginPath();
-            ctx.roundRect(size - 248, 44, 200, 48, 14);
-            ctx.fill();
-            ctx.fillStyle = '#e2e8f0';
-            ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
-            ctx.fillText(todayStr, size - 216, 75);
-
-            // Alert / Category Badge
-            const badgeY = bgImage ? 565 : 230;
-            ctx.font = 'bold 22px "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif';
-            const badgeW = Math.min(936, Math.max(240, ctx.measureText(badge).width + 64));
-            ctx.fillStyle = '#e11d48';
-            ctx.beginPath();
-            ctx.roundRect(56, badgeY, badgeW, 48, 24);
-            ctx.fill();
-            ctx.fillStyle = '#ffffff';
-            ctx.fillText(badge, 88, badgeY + 32);
-
-            // Left crimson accent bar beside headline
-            const titleStartY = bgImage ? 660 : 340;
-            ctx.fillStyle = '#14b8a6';
-            ctx.fillRect(56, titleStartY - 36, 8, bgImage ? 230 : 340);
-
-            // Wrapped Headline
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 48px "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif';
-            const words = (title || '').split(' ');
-            const lines = [];
-            let line = '';
-            for (const word of words) {
-                const test = line ? `${line} ${word}` : word;
-                if (ctx.measureText(test).width > 910) {
-                    lines.push(line);
-                    line = word;
-                } else {
-                    line = test;
+            const wrapText = (text, maxWidth, font) => {
+                ctx.font = font;
+                const words = (text || '').split(' ');
+                const lines = [];
+                let line = '';
+                for (const word of words) {
+                    const test = line ? `${line} ${word}` : word;
+                    if (ctx.measureText(test).width > maxWidth) {
+                        if (line) lines.push(line);
+                        line = word;
+                    } else {
+                        line = test;
+                    }
                 }
+                if (line) lines.push(line);
+                return lines;
+            };
+
+            const drawCoverPhoto = (x, y, w, h, radius = 0) => {
+                ctx.save();
+                if (radius > 0) {
+                    ctx.beginPath();
+                    ctx.roundRect(x, y, w, h, radius);
+                    ctx.clip();
+                } else {
+                    ctx.beginPath();
+                    ctx.rect(x, y, w, h);
+                    ctx.clip();
+                }
+                if (bgImage) {
+                    const scale = Math.max(w / bgImage.width, h / bgImage.height);
+                    const dw = bgImage.width * scale;
+                    const dh = bgImage.height * scale;
+                    ctx.drawImage(bgImage, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+                } else {
+                    const g = ctx.createLinearGradient(x, y, x + w, y + h);
+                    g.addColorStop(0, '#0f172a');
+                    g.addColorStop(1, '#0d9488');
+                    ctx.fillStyle = g;
+                    ctx.fillRect(x, y, w, h);
+                }
+                ctx.restore();
+            };
+
+            const todayStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+            if (template === 'quote_card') {
+                // Template 1: Quote Speech Bubble Card (Dark Emerald)
+                ctx.fillStyle = '#063329';
+                ctx.fillRect(0, 0, size, size);
+                drawCoverPhoto(0, 0, size, 520);
+                const fade = ctx.createLinearGradient(0, 360, 0, 520);
+                fade.addColorStop(0, 'rgba(6, 51, 41, 0)');
+                fade.addColorStop(1, 'rgba(6, 51, 41, 1)');
+                ctx.fillStyle = fade;
+                ctx.fillRect(0, 360, size, 160);
+
+                // White speech bubble
+                ctx.fillStyle = '#f8fafc';
+                ctx.beginPath();
+                ctx.roundRect(72, 460, size - 144, 490, 32);
+                ctx.fill();
+                // Speech pointer
+                ctx.beginPath();
+                ctx.moveTo(160, 460);
+                ctx.lineTo(240, 395);
+                ctx.lineTo(245, 460);
+                ctx.closePath();
+                ctx.fill();
+
+                // Red quote mark
+                ctx.fillStyle = '#e11d48';
+                ctx.font = 'bold 110px Georgia, serif';
+                ctx.fillText('“', 105, 565);
+
+                const lines = wrapText(title, size - 240, 'bold 42px "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif');
+                ctx.fillStyle = '#0f172a';
+                let y = 605;
+                for (const l of lines.slice(0, 5)) {
+                    ctx.fillText(l, 120, y);
+                    y += 60;
+                }
+
+                // Footer
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText('scamcheckbd.org', 72, 1020);
+                ctx.fillStyle = '#5eead4';
+                ctx.font = 'bold 28px "Plus Jakarta Sans", sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText('ScamCheck BD', size - 72, 1022);
+                ctx.textAlign = 'left';
+            } else if (template === 'light_news') {
+                // Template 2: Light News Card (Photo Top + White Bottom)
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(0, 0, size, size);
+                drawCoverPhoto(0, 0, size, 540);
+
+                // Top-left badge
+                ctx.fillStyle = '#e11d48';
+                ctx.beginPath();
+                ctx.roundRect(44, 44, 240, 46, 12);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 22px "Noto Sans Bengali", sans-serif';
+                ctx.fillText(badge.slice(0, 22), 64, 74);
+
+                const lines = wrapText(title, size - 120, 'bold 46px "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif');
+                let y = 625;
+                lines.slice(0, 5).forEach((l, idx) => {
+                    ctx.fillStyle = idx === 0 ? '#dc2626' : '#0f172a';
+                    ctx.fillText(l, 60, y);
+                    y += 64;
+                });
+
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(60, 965);
+                ctx.lineTo(size - 60, 965);
+                ctx.stroke();
+
+                ctx.fillStyle = '#0d9488';
+                ctx.font = 'bold 24px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText('scamcheckbd.org', 60, 1020);
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 28px "Plus Jakarta Sans", sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText('ScamCheck BD', size - 60, 1022);
+                ctx.textAlign = 'left';
+            } else if (template === 'top_headline') {
+                // Template 3: Top Headline + Bottom Rounded Photo
+                ctx.fillStyle = '#fff5f7';
+                ctx.fillRect(0, 0, size, size);
+
+                ctx.fillStyle = '#64748b';
+                ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText(`${badge.slice(0, 24)} | ${todayStr}`, 60, 74);
+
+                ctx.fillStyle = '#0d9488';
+                ctx.font = 'bold 28px "Plus Jakarta Sans", sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText('ScamCheck BD', size - 60, 76);
+                ctx.textAlign = 'left';
+
+                const lines = wrapText(title, size - 140, 'bold 46px "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif');
+                ctx.fillStyle = '#1e1b4b';
+                ctx.textAlign = 'center';
+                let y = 175;
+                for (const l of lines.slice(0, 4)) {
+                    ctx.fillText(l, size / 2, y);
+                    y += 64;
+                }
+                ctx.textAlign = 'left';
+
+                drawCoverPhoto(64, 435, size - 128, 540, 28);
+
+                ctx.fillStyle = '#64748b';
+                ctx.font = '500 22px "Noto Sans Bengali", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('লেনদেনের আগে যাচাই করুন • scamcheckbd.org', size / 2, 1025);
+                ctx.textAlign = 'left';
+            } else {
+                // Template 4: Breaking TV News (Photo Top + Red Date Ribbon + Deep Blue Bottom)
+                drawCoverPhoto(0, 0, size, 600);
+
+                // Top-left brand badge
+                ctx.fillStyle = '#0d9488';
+                ctx.beginPath();
+                ctx.roundRect(44, 40, 250, 50, 14);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 24px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText('ScamCheck BD', 72, 73);
+
+                // Source tag on photo bottom-left
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.fillRect(40, 520, 170, 46);
+                ctx.fillStyle = '#e11d48';
+                ctx.fillRect(40, 520, 8, 46);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 22px "Noto Sans Bengali", sans-serif';
+                ctx.fillText('সংগৃহীত', 62, 550);
+
+                // Red ribbon bar
+                ctx.fillStyle = '#be123c';
+                ctx.fillRect(0, 600, size, 52);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 24px "Plus Jakarta Sans", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${todayStr}  •  ${badge}`, size / 2, 634);
+                ctx.textAlign = 'left';
+
+                // Deep blue bottom panel
+                const blueGrad = ctx.createLinearGradient(0, 652, 0, size);
+                blueGrad.addColorStop(0, '#0c356a');
+                blueGrad.addColorStop(1, '#061a3c');
+                ctx.fillStyle = blueGrad;
+                ctx.fillRect(0, 652, size, size - 652);
+
+                const lines = wrapText(title, size - 120, 'bold 52px "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif');
+                ctx.textAlign = 'center';
+                let y = 745;
+                lines.slice(0, 4).forEach((l, idx) => {
+                    ctx.fillStyle = idx >= lines.length - 1 && lines.length > 1 ? '#fde047' : '#ffffff';
+                    ctx.fillText(l, size / 2, y);
+                    y += 72;
+                });
+                ctx.textAlign = 'left';
             }
-            if (line) lines.push(line);
-
-            let y = titleStartY;
-            for (const l of lines.slice(0, bgImage ? 4 : 5)) {
-                ctx.fillText(l, 84, y);
-                y += 66;
-            }
-
-            // Footer bar
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
-            ctx.fillRect(0, 968, size, 112);
-            ctx.strokeStyle = 'rgba(20, 184, 166, 0.35)';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(0, 968);
-            ctx.lineTo(size, 968);
-            ctx.stroke();
-
-            ctx.fillStyle = '#5eead4';
-            ctx.font = 'bold 24px "Plus Jakarta Sans", sans-serif';
-            ctx.fillText('scamcheckbd.org', 56, 1032);
-
-            ctx.fillStyle = '#cbd5e1';
-            ctx.font = '500 22px "Noto Sans Bengali", sans-serif';
-            ctx.textAlign = 'right';
-            ctx.fillText('লেনদেনের আগে যাচাই করুন • Check Before You Trust', size - 56, 1032);
-            ctx.textAlign = 'left';
         };
 
         draw();
-    }, [title, newsUrl, badge, bgImage]);
+    }, [title, newsUrl, badge, template, bgImage]);
 
     const handleDownload = () => {
         const canvas = canvasRef.current;
@@ -192,6 +284,30 @@ export default function PhotoCardGenerator() {
                 <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
                     <ImageIcon className="w-4 h-4 text-teal-700" />
                     1:1 News Photo Card Generator
+                </div>
+                <div className="space-y-1.5">
+                    <label className="font-semibold text-slate-700 block">Poster Template</label>
+                    <div className="grid grid-cols-2 gap-2">
+                        {[
+                            { id: 'breaking_tv', label: 'Breaking TV' },
+                            { id: 'quote_card', label: 'Quote Bubble' },
+                            { id: 'light_news', label: 'Light News' },
+                            { id: 'top_headline', label: 'Top Headline' },
+                        ].map((tpl) => (
+                            <button
+                                key={tpl.id}
+                                type="button"
+                                onClick={() => setTemplate(tpl.id)}
+                                className={`px-3 py-2 rounded-xl border text-xs font-bold cursor-pointer transition ${
+                                    template === tpl.id
+                                        ? 'bg-teal-700 text-white border-teal-700'
+                                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                                }`}
+                            >
+                                {tpl.label}
+                            </button>
+                        ))}
+                    </div>
                 </div>
                 <div className="space-y-1">
                     <label className="font-semibold text-slate-700 block">Badge / Tag</label>
