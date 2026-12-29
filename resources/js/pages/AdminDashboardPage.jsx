@@ -490,10 +490,19 @@ export default function AdminDashboardPage() {
                                 return [x, y];
                             };
 
-                            const buildPath = (key) => series.map((d, i) => {
-                                const [x, y] = getPt(d[key], i);
-                                return `${i === 0 ? 'M' : 'L'} ${x} ${y}`;
-                            }).join(' ');
+                            const buildPath = (key) => {
+                                const pts = series.map((d, i) => getPt(d[key], i));
+                                if (pts.length === 0) return '';
+                                if (pts.length === 1) return `M ${pts[0][0]} ${pts[0][1]}`;
+                                let path = `M ${pts[0][0]} ${pts[0][1]}`;
+                                for (let i = 0; i < pts.length - 1; i++) {
+                                    const [x1, y1] = pts[i];
+                                    const [x2, y2] = pts[i + 1];
+                                    const cx = (x1 + x2) / 2;
+                                    path += ` C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`;
+                                }
+                                return path;
+                            };
 
                             const buildArea = (key) => {
                                 if (series.length === 0) return '';
