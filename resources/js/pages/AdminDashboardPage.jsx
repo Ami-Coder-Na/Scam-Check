@@ -608,6 +608,29 @@ export default function AdminDashboardPage() {
 
                 return (
                 <div className="space-y-6">
+                    <div className="flex flex-wrap gap-2">
+                        {[
+                            { val: '', label: 'All Reports' },
+                            { val: 'pending_review', label: 'Pending Review' },
+                            { val: 'under_review', label: 'Under Review' },
+                            { val: 'reviewed_evidence_available', label: 'Reviewed' },
+                            { val: 'disputed', label: 'Disputed' },
+                            { val: 'rejected', label: 'Rejected' },
+                        ].map((pill) => (
+                            <button
+                                key={pill.val || 'all'}
+                                type="button"
+                                onClick={() => { setStatusFilter(pill.val); setCurrentPage(1); }}
+                                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                                    statusFilter === pill.val
+                                        ? 'bg-teal-700 text-white border-teal-700 shadow-xs'
+                                        : 'bg-white text-slate-700 border-slate-200 hover:border-teal-400'
+                                }`}
+                            >
+                                {pill.label}
+                            </button>
+                        ))}
+                    </div>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                         <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
                             <div className="text-xs text-slate-500">Total Reports</div>
