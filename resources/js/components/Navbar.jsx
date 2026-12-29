@@ -64,15 +64,6 @@ export default function Navbar() {
                                 <FilePlus2 className="w-3.5 h-3.5" />
                                 {t('nav_submit')}
                             </Link>
-                            {user.is_staff && (
-                                <Link
-                                    to="/admin"
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800"
-                                >
-                                    <ShieldAlert className="w-3.5 h-3.5 text-teal-400" />
-                                    {t('nav_admin')}
-                                </Link>
-                            )}
                             <Link
                                 to="/dashboard"
                                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 text-xs font-semibold hover:bg-teal-100"
@@ -124,7 +115,6 @@ export default function Navbar() {
                         </button>
                         {user ? (
                             <div className="flex gap-2">
-                                {user.is_staff && <Link to="/admin" onClick={() => setOpen(false)} className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs">{t('nav_admin')}</Link>}
                                 <Link to="/dashboard" onClick={() => setOpen(false)} className="px-3 py-1.5 rounded-lg bg-teal-700 text-white text-xs">{t('nav_dashboard')}</Link>
                             </div>
                         ) : (
