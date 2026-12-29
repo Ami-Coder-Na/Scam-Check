@@ -220,6 +220,168 @@ export default function PhotoCardGenerator() {
                 ctx.textAlign = 'center';
                 ctx.fillText('লেনদেনের আগে যাচাই করুন • scamcheckbd.org', size / 2, 1025);
                 ctx.textAlign = 'left';
+            } else if (template === 'sunset_coral') {
+                // Template 5: Vibrant Sunset Coral & Magenta
+                const grad = ctx.createLinearGradient(0, 0, size, size);
+                grad.addColorStop(0, '#be123c');
+                grad.addColorStop(0.55, '#e11d48');
+                grad.addColorStop(1, '#f97316');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, size, size);
+
+                drawCoverPhoto(56, 120, size - 112, 470, 28);
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+                ctx.beginPath();
+                ctx.roundRect(56, 46, 250, 48, 14);
+                ctx.fill();
+                ctx.fillStyle = '#be123c';
+                ctx.font = 'bold 24px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText('ScamCheck BD', 84, 78);
+
+                ctx.fillStyle = '#fef08a';
+                ctx.font = 'bold 22px "Noto Sans Bengali", sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText(badge, size - 56, 78);
+                ctx.textAlign = 'left';
+
+                const lines = wrapText(title, size - 120, 'bold 48px "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif');
+                ctx.fillStyle = '#ffffff';
+                let y = 665;
+                for (const l of lines.slice(0, 4)) {
+                    ctx.fillText(l, 60, y);
+                    y += 66;
+                }
+
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+                ctx.fillRect(0, 976, size, 104);
+                ctx.fillStyle = '#fef08a';
+                ctx.font = 'bold 24px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText('scamcheckbd.org', 56, 1036);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '500 22px "Noto Sans Bengali", sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText('লেনদেনের আগে যাচাই করুন', size - 56, 1036);
+                ctx.textAlign = 'left';
+            } else if (template === 'royal_teal') {
+                // Template 6: Royal Teal & Ocean Blue
+                const grad = ctx.createLinearGradient(0, 0, size, size);
+                grad.addColorStop(0, '#0f766e');
+                grad.addColorStop(1, '#0369a1');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, size, size);
+
+                drawCoverPhoto(0, 0, size, 520);
+                const fade = ctx.createLinearGradient(0, 380, 0, 520);
+                fade.addColorStop(0, 'rgba(15, 118, 110, 0)');
+                fade.addColorStop(1, 'rgba(15, 118, 110, 1)');
+                ctx.fillStyle = fade;
+                ctx.fillRect(0, 380, size, 140);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.roundRect(56, 540, Math.min(520, Math.max(200, ctx.measureText(badge).width + 60)), 46, 23);
+                ctx.fill();
+                ctx.fillStyle = '#0f766e';
+                ctx.font = 'bold 22px "Noto Sans Bengali", sans-serif';
+                ctx.fillText(badge, 80, 570);
+
+                const lines = wrapText(title, size - 120, 'bold 48px "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif');
+                ctx.fillStyle = '#ffffff';
+                let y = 655;
+                for (const l of lines.slice(0, 4)) {
+                    ctx.fillText(l, 56, y);
+                    y += 68;
+                }
+
+                ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(56, 965);
+                ctx.lineTo(size - 56, 965);
+                ctx.stroke();
+
+                ctx.fillStyle = '#99f6e4';
+                ctx.font = 'bold 24px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText('scamcheckbd.org', 56, 1020);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 26px "Plus Jakarta Sans", sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText('ScamCheck BD', size - 56, 1020);
+                ctx.textAlign = 'left';
+            } else if (template === 'midnight_gold') {
+                // Template 7: Midnight Gold Luxury
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(0, 0, size, size);
+
+                // Gold outer frame
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 6;
+                ctx.strokeRect(24, 24, size - 48, size - 48);
+
+                drawCoverPhoto(56, 56, size - 112, 480, 18);
+
+                ctx.fillStyle = '#f59e0b';
+                ctx.fillRect(56, 576, 140, 6);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = 'bold 22px "Noto Sans Bengali", sans-serif';
+                ctx.fillText(badge, 56, 622);
+
+                const lines = wrapText(title, size - 120, 'bold 46px "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif');
+                let y = 695;
+                lines.slice(0, 4).forEach((l, idx) => {
+                    ctx.fillStyle = idx === 0 ? '#fde68a' : '#ffffff';
+                    ctx.fillText(l, 56, y);
+                    y += 66;
+                });
+
+                ctx.fillStyle = '#f59e0b';
+                ctx.font = 'bold 24px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText('ScamCheck BD', 56, 1015);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText(`scamcheckbd.org  •  ${todayStr}`, size - 56, 1015);
+                ctx.textAlign = 'left';
+            } else if (template === 'clean_editorial') {
+                // Template 8: Clean Editorial Magazine
+                ctx.fillStyle = '#fafaf9';
+                ctx.fillRect(0, 0, size, size);
+
+                // Top color bar
+                ctx.fillStyle = '#0d9488';
+                ctx.fillRect(0, 0, size / 2, 16);
+                ctx.fillStyle = '#e11d48';
+                ctx.fillRect(size / 2, 0, size / 2, 16);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 28px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText('ScamCheck BD', 56, 82);
+                ctx.fillStyle = '#64748b';
+                ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText(todayStr, size - 56, 82);
+                ctx.textAlign = 'left';
+
+                const lines = wrapText(title, size - 112, 'bold 46px "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif');
+                ctx.fillStyle = '#0f172a';
+                let y = 165;
+                for (const l of lines.slice(0, 4)) {
+                    ctx.fillText(l, 56, y);
+                    y += 64;
+                }
+
+                drawCoverPhoto(56, 440, size - 112, 510, 20);
+
+                ctx.fillStyle = '#e11d48';
+                ctx.font = 'bold 22px "Noto Sans Bengali", sans-serif';
+                ctx.fillText(badge, 56, 1015);
+                ctx.fillStyle = '#0d9488';
+                ctx.font = 'bold 24px "Plus Jakarta Sans", sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText('scamcheckbd.org', size - 56, 1015);
+                ctx.textAlign = 'left';
             } else {
                 // Template 4: Breaking TV News (Photo Top + Red Date Ribbon + Deep Blue Bottom)
                 drawCoverPhoto(0, 0, size, 600);
@@ -357,6 +519,10 @@ export default function PhotoCardGenerator() {
                         { id: 'quote_card', label: 'Quote Bubble' },
                         { id: 'light_news', label: 'Light News' },
                         { id: 'top_headline', label: 'Top Headline' },
+                        { id: 'sunset_coral', label: 'Sunset Coral' },
+                        { id: 'royal_teal', label: 'Royal Teal' },
+                        { id: 'midnight_gold', label: 'Midnight Gold' },
+                        { id: 'clean_editorial', label: 'Editorial' },
                     ].map((tpl) => (
                         <button
                             key={tpl.id}
