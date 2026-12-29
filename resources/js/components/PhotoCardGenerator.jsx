@@ -382,6 +382,152 @@ export default function PhotoCardGenerator() {
                 ctx.textAlign = 'right';
                 ctx.fillText('scamcheckbd.org', size - 56, 1015);
                 ctx.textAlign = 'left';
+            } else if (template === 'modern_split') {
+                // Template 9: Modern Vertical Split (Photo Left + Navy Right)
+                ctx.fillStyle = '#0b192c';
+                ctx.fillRect(0, 0, size, size);
+                drawCoverPhoto(0, 0, 470, size);
+
+                // Vertical accent divider
+                ctx.fillStyle = '#14b8a6';
+                ctx.fillRect(470, 0, 8, size);
+
+                ctx.fillStyle = '#e11d48';
+                ctx.beginPath();
+                ctx.roundRect(515, 64, Math.min(510, Math.max(200, ctx.measureText(badge).width + 48)), 46, 12);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 20px "Noto Sans Bengali", sans-serif';
+                ctx.fillText(badge, 539, 94);
+
+                const lines = wrapText(title, 510, 'bold 42px "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif');
+                ctx.fillStyle = '#ffffff';
+                let y = 210;
+                for (const l of lines.slice(0, 8)) {
+                    ctx.fillText(l, 515, y);
+                    y += 62;
+                }
+
+                ctx.fillStyle = '#5eead4';
+                ctx.font = 'bold 24px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText('ScamCheck BD', 515, 975);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '500 20px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText(`scamcheckbd.org  •  ${todayStr}`, 515, 1015);
+            } else if (template === 'glass_overlay') {
+                // Template 10: Full-Bleed Photo + Frosted Glass Card
+                drawCoverPhoto(0, 0, size, size);
+
+                const darkFade = ctx.createLinearGradient(0, 350, 0, size);
+                darkFade.addColorStop(0, 'rgba(2, 6, 23, 0)');
+                darkFade.addColorStop(1, 'rgba(2, 6, 23, 0.85)');
+                ctx.fillStyle = darkFade;
+                ctx.fillRect(0, 350, size, size - 350);
+
+                // Top brand pill
+                ctx.fillStyle = 'rgba(13, 148, 136, 0.92)';
+                ctx.beginPath();
+                ctx.roundRect(48, 44, 250, 48, 14);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 24px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText('ScamCheck BD', 74, 76);
+
+                // Frosted glass bottom card
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+                ctx.strokeStyle = 'rgba(94, 234, 212, 0.45)';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.roundRect(48, 560, size - 96, 464, 28);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f43f5e';
+                ctx.font = 'bold 22px "Noto Sans Bengali", sans-serif';
+                ctx.fillText(badge, 84, 622);
+
+                const lines = wrapText(title, size - 176, 'bold 46px "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif');
+                ctx.fillStyle = '#ffffff';
+                let y = 695;
+                for (const l of lines.slice(0, 4)) {
+                    ctx.fillText(l, 84, y);
+                    y += 66;
+                }
+
+                ctx.fillStyle = '#5eead4';
+                ctx.font = 'bold 22px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText('scamcheckbd.org', 84, 985);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '500 20px "Plus Jakarta Sans", sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText(todayStr, size - 84, 985);
+                ctx.textAlign = 'left';
+            } else if (template === 'gradient_frame') {
+                // Template 11: Vibrant Gradient Frame + Crisp White Card
+                const outerGrad = ctx.createLinearGradient(0, 0, size, size);
+                outerGrad.addColorStop(0, '#6366f1');
+                outerGrad.addColorStop(0.5, '#0d9488');
+                outerGrad.addColorStop(1, '#ec4899');
+                ctx.fillStyle = outerGrad;
+                ctx.fillRect(0, 0, size, size);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.roundRect(32, 32, size - 64, size - 64, 28);
+                ctx.fill();
+
+                drawCoverPhoto(56, 56, size - 112, 480, 20);
+
+                ctx.fillStyle = '#0d9488';
+                ctx.font = 'bold 22px "Noto Sans Bengali", sans-serif';
+                ctx.fillText(badge, 64, 588);
+
+                const lines = wrapText(title, size - 128, 'bold 46px "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif');
+                ctx.fillStyle = '#0f172a';
+                let y = 660;
+                for (const l of lines.slice(0, 4)) {
+                    ctx.fillText(l, 64, y);
+                    y += 66;
+                }
+
+                ctx.fillStyle = '#6366f1';
+                ctx.font = 'bold 26px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText('ScamCheck BD', 64, 1005);
+                ctx.fillStyle = '#64748b';
+                ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText('scamcheckbd.org', size - 64, 1005);
+                ctx.textAlign = 'left';
+            } else if (template === 'bold_minimal') {
+                // Template 12: Bold Crimson & Charcoal
+                const bg = ctx.createLinearGradient(0, 0, size, size);
+                bg.addColorStop(0, '#18181b');
+                bg.addColorStop(1, '#450a0a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, size, size);
+
+                drawCoverPhoto(56, 56, size - 112, 490, 24);
+
+                ctx.fillStyle = '#fde047';
+                ctx.font = 'bold 22px "Noto Sans Bengali", sans-serif';
+                ctx.fillText(badge, 64, 602);
+
+                const lines = wrapText(title, size - 128, 'bold 48px "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif');
+                let y = 675;
+                lines.slice(0, 4).forEach((l, idx) => {
+                    ctx.fillStyle = idx === 0 ? '#ffffff' : '#fecaca';
+                    ctx.fillText(l, 64, y);
+                    y += 68;
+                });
+
+                ctx.fillStyle = '#fb7185';
+                ctx.font = 'bold 24px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText('scamcheckbd.org', 64, 1015);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 26px "Plus Jakarta Sans", sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText('ScamCheck BD', size - 64, 1015);
+                ctx.textAlign = 'left';
             } else {
                 // Template 4: Breaking TV News (Photo Top + Red Date Ribbon + Deep Blue Bottom)
                 drawCoverPhoto(0, 0, size, 600);
@@ -523,6 +669,10 @@ export default function PhotoCardGenerator() {
                         { id: 'royal_teal', label: 'Royal Teal' },
                         { id: 'midnight_gold', label: 'Midnight Gold' },
                         { id: 'clean_editorial', label: 'Editorial' },
+                        { id: 'modern_split', label: 'Modern Split' },
+                        { id: 'glass_overlay', label: 'Glass Card' },
+                        { id: 'gradient_frame', label: 'Gradient Frame' },
+                        { id: 'bold_minimal', label: 'Bold Crimson' },
                     ].map((tpl) => (
                         <button
                             key={tpl.id}
