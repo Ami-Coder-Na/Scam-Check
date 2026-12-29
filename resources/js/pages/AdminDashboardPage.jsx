@@ -644,10 +644,8 @@ export default function AdminDashboardPage() {
                     <div className="flex flex-wrap gap-2">
                         {[
                             { val: '', label: 'All Reports' },
-                            { val: 'pending_review', label: 'Pending Review' },
-                            { val: 'under_review', label: 'Under Review' },
-                            { val: 'reviewed_evidence_available', label: 'Reviewed' },
-                            { val: 'disputed', label: 'Disputed' },
+                            { val: 'pending_review', label: 'Pending' },
+                            { val: 'approved', label: 'Approved' },
                             { val: 'rejected', label: 'Rejected' },
                         ].map((pill) => (
                             <button
@@ -699,11 +697,8 @@ export default function AdminDashboardPage() {
                                     className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"
                                 >
                                     <option value="">All Statuses</option>
-                                    <option value="pending_review">Pending Review</option>
-                                    <option value="community_reported">Community Reported</option>
-                                    <option value="under_review">Under Review</option>
-                                    <option value="reviewed_evidence_available">Reviewed – Evidence Available</option>
-                                    <option value="disputed">Disputed</option>
+                                    <option value="pending_review">Pending</option>
+                                    <option value="approved">Approved</option>
                                     <option value="rejected">Rejected</option>
                                 </select>
                                 <select

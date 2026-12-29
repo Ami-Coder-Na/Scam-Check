@@ -22,7 +22,11 @@ class AdminReportController extends Controller
         $query = Report::with(['category:id,name_en,name_bn', 'entity:id,entity_uid,name']);
 
         if ($status = $request->query('status')) {
-            $query->where('status', $status);
+            if ($status === 'approved') {
+                $query->where('is_public', true);
+            } else {
+                $query->where('status', $status);
+            }
         }
 
         if ($q = $request->query('q')) {
