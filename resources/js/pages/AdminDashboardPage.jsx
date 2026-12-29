@@ -110,7 +110,15 @@ export default function AdminDashboardPage() {
         setSettingsMsg('Website settings saved successfully!');
     };
 
-    if (!loading && (!user || !user.is_staff)) {
+    if (loading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-slate-100 text-sm font-medium text-slate-600">
+                Loading Admin Portal...
+            </div>
+        );
+    }
+
+    if (!user || !user.is_staff) {
         return (
             <div className="min-h-screen bg-gradient-to-br from-[#041521] via-[#072538] to-[#0b3b52] flex items-center justify-center p-4">
                 <div className="bg-white rounded-2xl max-w-md w-full p-8 shadow-2xl space-y-5">
