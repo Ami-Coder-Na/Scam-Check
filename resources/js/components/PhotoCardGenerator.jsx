@@ -20,7 +20,7 @@ export default function PhotoCardGenerator() {
         setFetchError('');
         try {
             const token = localStorage.getItem('scamcheck_token');
-            const res = await fetch('/api/admin/fetch-url-meta', {
+            const res = await fetch('/api/v1/admin/fetch-url-meta', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
