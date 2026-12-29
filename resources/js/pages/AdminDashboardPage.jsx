@@ -183,11 +183,15 @@ export default function AdminDashboardPage() {
 
     const moderateReport = async (decision) => {
         if (!selectedReport) return;
-        await api.post(`/admin/reports/${selectedReport.id}/moderate`, { decision, note: modNote });
-        setModNote('');
-        await openReport(selectedReport.id);
-        loadReports();
-        loadOverview();
+        try {
+            await api.post(`/admin/reports/${selectedReport.id}/moderate`, { decision, note: modNote });
+            setModNote('');
+            setSelectedReport(null);
+            loadReports();
+            loadOverview();
+        } catch (err) {
+            window.alert(err.response?.data?.message || 'Moderation action failed.');
+        }
     };
 
     const toggleEvidencePublic = async (evId) => {
