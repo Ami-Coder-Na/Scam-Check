@@ -606,6 +606,58 @@ export default function AdminDashboardPage() {
                             })()}
                         </div>
                     </div>
+                    {/* Actionable Moderation Queue & Financial Impact */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        <button type="button" onClick={() => { setTab('reports'); setStatusFilter('pending_review'); }} className="bg-amber-50/70 hover:bg-amber-50 border border-amber-200 rounded-2xl p-4 text-left transition cursor-pointer">
+                            <div className="text-xs font-semibold text-amber-800">Pending Reports</div>
+                            <div className="text-2xl font-extrabold text-amber-950 mt-1">{overview.stats.pending_reports}</div>
+                            <div className="text-[11px] text-amber-700 mt-1 font-semibold">Review Now →</div>
+                        </button>
+                        <button type="button" onClick={() => setTab('disputes')} className="bg-orange-50/70 hover:bg-orange-50 border border-orange-200 rounded-2xl p-4 text-left transition cursor-pointer">
+                            <div className="text-xs font-semibold text-orange-800">Pending Disputes</div>
+                            <div className="text-2xl font-extrabold text-orange-950 mt-1">{overview.stats.pending_disputes}</div>
+                            <div className="text-[11px] text-orange-700 mt-1 font-semibold">Resolve Now →</div>
+                        </button>
+                        <button type="button" onClick={() => setTab('disputes')} className="bg-sky-50/70 hover:bg-sky-50 border border-sky-200 rounded-2xl p-4 text-left transition cursor-pointer">
+                            <div className="text-xs font-semibold text-sky-800">Pending Comments</div>
+                            <div className="text-2xl font-extrabold text-sky-950 mt-1">{overview.stats.pending_comments ?? 0}</div>
+                            <div className="text-[11px] text-sky-700 mt-1 font-semibold">Moderate →</div>
+                        </button>
+                        <div className="bg-rose-50/70 border border-rose-200 rounded-2xl p-4">
+                            <div className="text-xs font-semibold text-rose-800">Total Reported Loss</div>
+                            <div className="text-2xl font-extrabold text-rose-950 mt-1">৳ {Number(overview.stats.total_financial_loss_bdt || 0).toLocaleString()}</div>
+                            <div className="text-[11px] text-rose-700 mt-1 font-medium">{overview.stats.total_entities ?? 0} Entities • {overview.stats.newsletter_subscribers ?? 0} Subscribers</div>
+                        </div>
+                    </div>
+
+                    {/* Top Districts & MFS Breakdown */}
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                            <h3 className="text-sm font-bold text-slate-900 mb-3">Top Reported Districts</h3>
+                            <div className="space-y-2.5 text-xs">
+                                {(overview.by_district || []).map((d) => (
+                                    <div key={d.district} className="flex items-center justify-between py-1.5 border-b border-slate-100">
+                                        <span className="font-semibold text-slate-800">{d.district}</span>
+                                        <span className="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 font-bold">{d.total}</span>
+                                    </div>
+                                ))}
+                                {(!overview.by_district || overview.by_district.length === 0) && <p className="text-slate-400">No district data yet.</p>}
+                            </div>
+                        </div>
+
+                        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                            <h3 className="text-sm font-bold text-slate-900 mb-3">MFS & Payment Channel Breakdown</h3>
+                            <div className="space-y-2.5 text-xs">
+                                {(overview.by_mfs || []).map((m) => (
+                                    <div key={m.mfs_account_type} className="flex items-center justify-between py-1.5 border-b border-slate-100">
+                                        <span className="font-semibold uppercase text-slate-800">{m.mfs_account_type}</span>
+                                        <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-800 font-bold">{m.total}</span>
+                                    </div>
+                                ))}
+                                {(!overview.by_mfs || overview.by_mfs.length === 0) && <p className="text-slate-400">No MFS channel data yet.</p>}
+                            </div>
+                        </div>
+                    </div>
                 </div>
             )}
 
