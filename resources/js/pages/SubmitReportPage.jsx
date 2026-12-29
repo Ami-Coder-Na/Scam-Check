@@ -196,14 +196,18 @@ export default function SubmitReportPage() {
                         </div>
                         <div>
                             <label className={labelCls}>
-                                {lang === 'bn' ? 'জেলা' : 'District'}
+                                {lang === 'bn' ? 'শহর / জেলা' : 'City / District'}
                             </label>
-                            <input
-                                placeholder={lang === 'bn' ? 'যেমন: Dhaka' : 'e.g. Dhaka'}
+                            <select
                                 value={form.district}
                                 onChange={(e) => setForm({ ...form, district: e.target.value })}
                                 className={inputCls}
-                            />
+                            >
+                                <option value="">{lang === 'bn' ? 'শহর / জেলা নির্বাচন করুন' : 'Select City / District'}</option>
+                                {['Dhaka', 'Chattogram', 'Rajshahi', 'Sylhet', 'Khulna', 'Barishal', 'Rangpur', 'Mymensingh', 'Cumilla', 'Dinajpur', 'Bogura', 'Gazipur', 'Narayanganj', 'Tangail', 'Noakhali', 'Jashore', 'Faridpur', 'Pabna', 'Kushtia', 'Patuakhali'].map((city) => (
+                                    <option key={city} value={city}>{city}</option>
+                                ))}
+                            </select>
                         </div>
                     </div>
                 </div>
