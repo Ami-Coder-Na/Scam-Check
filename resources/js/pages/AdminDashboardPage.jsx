@@ -582,7 +582,7 @@ export default function AdminDashboardPage() {
                                 </div>
                             </div>
                             {(() => {
-                                const districts = overview.by_district || [];
+                                const districts = overview?.by_district || [];
                                 const maxDistrict = Math.max(1, ...districts.map((d) => d.total || 0));
                                 if (districts.length === 0) {
                                     return <p className="text-xs text-slate-400">No district data available yet.</p>;
@@ -1151,7 +1151,7 @@ export default function AdminDashboardPage() {
                                 </div>
                             </div>
                             {(() => {
-                                const districts = overview.by_district || [];
+                                const districts = overview?.by_district || [];
                                 const maxDistrict = Math.max(1, ...districts.map((d) => d.total || 0));
                                 if (districts.length === 0) {
                                     return <p className="text-xs text-slate-400">No district data available yet.</p>;
@@ -1242,7 +1242,7 @@ export default function AdminDashboardPage() {
                                 </div>
                             </div>
                             {(() => {
-                                const districts = overview.by_district || [];
+                                const districts = overview?.by_district || [];
                                 const maxDistrict = Math.max(1, ...districts.map((d) => d.total || 0));
                                 if (districts.length === 0) {
                                     return <p className="text-xs text-slate-400">No district data available yet.</p>;
