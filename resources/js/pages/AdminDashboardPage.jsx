@@ -4,7 +4,6 @@ import {
     BarChart3, FileText, Scale, Users, BookOpen, ShieldAlert, Check, X, Eye, Link2, Lock, Settings, LogOut, ExternalLink, Menu, Image as ImageIcon
 } from 'lucide-react';
 import PhotoCardGenerator from '../components/PhotoCardGenerator';
-import NewsRewriter from '../components/NewsRewriter';
 import api from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../context/LanguageContext';
@@ -344,7 +343,6 @@ export default function AdminDashboardPage() {
         ...(user?.is_admin ? [
             { id: 'content', icon: BookOpen, label: 'Categories & News' },
             { id: 'photo_card', icon: ImageIcon, label: 'Photo Card' },
-            { id: 'news_rewriter', icon: FileText, label: 'News Rewriter' },
             { id: 'users', icon: Users, label: 'Users' },
             { id: 'settings', icon: Settings, label: 'Site Settings' },
             { id: 'logs', icon: ShieldAlert, label: 'Error Logs' },
@@ -1540,7 +1538,6 @@ export default function AdminDashboardPage() {
 
             {/* PHOTO CARD GENERATOR TAB */}
             {tab === 'photo_card' && <PhotoCardGenerator />}
-            {tab === 'news_rewriter' && <NewsRewriter />}
 
             {/* SITE SETTINGS TAB */}
             {tab === 'settings' && (
