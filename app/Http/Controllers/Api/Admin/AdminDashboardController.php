@@ -228,4 +228,25 @@ class AdminDashboardController extends Controller
 
         return response()->json(['message' => 'Settings updated.']);
     }
+
+    public function uploadBrandAsset(Request $request): JsonResponse
+    {
+        $request->validate([
+            'key' => ['required', 'in:site_logo,site_favicon'],
+            'file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,svg,ico', 'max:2048'],
+        ]);
+
+        $file = $request->file('file');
+        $path = \Illuminate\Support\Facades\Storage::disk('public')->putFileAs(
+            'brand',
+            $file,
+            $request->input('key').'-'.time().'.'.$file->extension()
+        );
+
+        $url = '/storage/'.$path;
+        WebsiteSetting::updateOrCreate(['key' => $request->input('key')], ['value' => $url, 'group' => 'brand']);
+        AuditLogger::log('settings.brand_uploaded', null, null, ['key' => $request->input('key'), 'url' => $url], $request->user()->id, $request);
+
+        return response()->json(['key' => $request->input('key'), 'url' => $url]);
+    }
 }

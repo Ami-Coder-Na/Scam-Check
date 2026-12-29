@@ -101,6 +101,7 @@ Route::prefix('v1')->group(function () {
 
             Route::get('/settings', [AdminDashboardController::class, 'settings']);
             Route::post('/settings', [AdminDashboardController::class, 'updateSettings']);
+            Route::post('/settings/upload', [AdminDashboardController::class, 'uploadBrandAsset']);
             Route::post('/system/clear-cache', [AdminDashboardController::class, 'clearCache']);
             Route::get('/audit-logs', [AdminDashboardController::class, 'auditLogs']);
         });

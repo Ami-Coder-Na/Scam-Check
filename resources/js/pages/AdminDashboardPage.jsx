@@ -1456,29 +1456,68 @@ export default function AdminDashboardPage() {
 
             {/* SITE SETTINGS TAB */}
             {tab === 'settings' && (
-                <form onSubmit={saveSettings} className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 text-xs max-w-2xl">
-                    <h3 className="text-sm font-bold text-slate-900">Dynamic Website Settings</h3>
-                    {settingsMsg && <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-medium">{settingsMsg}</div>}
-                    <div className="space-y-3">
-                        {settingsList.map((s, idx) => (
-                            <div key={s.key} className="space-y-1">
-                                <label className="font-mono font-semibold text-slate-700 block">{s.key}</label>
-                                <input
-                                    value={s.value || ''}
-                                    onChange={(e) => {
-                                        const next = [...settingsList];
-                                        next[idx] = { ...s, value: e.target.value };
-                                        setSettingsList(next);
-                                    }}
-                                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200"
-                                />
-                            </div>
-                        ))}
+                <div className="space-y-6 max-w-4xl">
+                    {/* Brand Assets: Logo & Favicon */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        {[
+                            { key: 'site_logo', title: 'Website Logo', fallback: '/favicon.svg' },
+                            { key: 'site_favicon', title: 'Website Favicon', fallback: '/favicon.svg' },
+                        ].map((asset) => {
+                            const current = settingsList.find((s) => s.key === asset.key)?.value || asset.fallback;
+                            return (
+                                <div key={asset.key} className="bg-white rounded-2xl border border-slate-200 p-5 flex items-center justify-between gap-4 text-xs shadow-2xs">
+                                    <div className="flex items-center gap-3">
+                                        <img src={current} alt={asset.title} className="w-12 h-12 rounded-xl object-contain bg-slate-100 border border-slate-200 p-1" />
+                                        <div>
+                                            <div className="font-bold text-slate-900">{asset.title}</div>
+                                            <div className="text-[11px] text-slate-500">PNG, SVG, WEBP, ICO</div>
+                                        </div>
+                                    </div>
+                                    <label className="px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold cursor-pointer">
+                                        Upload
+                                        <input
+                                            type="file"
+                                            accept=".png,.jpg,.jpeg,.webp,.svg,.ico"
+                                            className="hidden"
+                                            onChange={async (e) => {
+                                                const file = e.target.files?.[0];
+                                                if (!file) return;
+                                                const fd = new FormData();
+                                                fd.append('key', asset.key);
+                                                fd.append('file', file);
+                                                await api.post('/admin/settings/upload', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+                                                loadSettings();
+                                                setSettingsMsg(`${asset.title} updated!`);
+                                            }}
+                                        />
+                                    </label>
+                                </div>
+                            );
+                        })}
                     </div>
-                    <button type="submit" className="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold cursor-pointer">
-                        Save Settings
-                    </button>
-                </form>
+
+                    <form onSubmit={saveSettings} className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 text-xs shadow-2xs">
+                        <h3 className="text-sm font-bold text-slate-900">General & Contact Settings</h3>
+                        {settingsMsg && <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-medium">{settingsMsg}</div>}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            {settingsList.filter((s) => !['site_logo', 'site_favicon'].includes(s.key)).map((s) => (
+                                <div key={s.key} className="space-y-1">
+                                    <label className="font-mono font-semibold text-slate-700 block">{s.key}</label>
+                                    <input
+                                        value={s.value || ''}
+                                        onChange={(e) => {
+                                            setSettingsList((prev) => prev.map((item) => item.key === s.key ? { ...item, value: e.target.value } : item));
+                                        }}
+                                        className="w-full px-3.5 py-2 rounded-xl border border-slate-200"
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                        <button type="submit" className="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold cursor-pointer">
+                            Save Settings
+                        </button>
+                    </form>
+                </div>
             )}
 
             {/* ADMIN PROFILE TAB */}
