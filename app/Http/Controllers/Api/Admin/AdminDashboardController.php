@@ -202,8 +202,10 @@ class AdminDashboardController extends Controller
 
     public function auditLogs(): JsonResponse
     {
+        \App\Models\ErrorLog::where('created_at', '<', now()->subDays(7))->delete();
+
         return response()->json([
-            'logs' => AuditLog::with('user:id,name,email')->latest('created_at')->paginate(30),
+            'logs' => \App\Models\ErrorLog::latest('created_at')->paginate(30),
         ]);
     }
 

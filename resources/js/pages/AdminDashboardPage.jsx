@@ -314,7 +314,7 @@ export default function AdminDashboardPage() {
             { id: 'content', icon: BookOpen, label: 'Categories & News' },
             { id: 'users', icon: Users, label: 'Users' },
             { id: 'settings', icon: Settings, label: 'Site Settings' },
-            { id: 'logs', icon: Lock, label: 'Audit Logs' },
+            { id: 'logs', icon: ShieldAlert, label: 'Error Logs' },
         ] : []),
     ];
 
@@ -1586,15 +1586,26 @@ export default function AdminDashboardPage() {
                 </div>
             )}
 
-            {/* AUDIT LOGS TAB */}
+            {/* ERROR LOGS TAB */}
             {tab === 'logs' && (
-                <div className="bg-white rounded-2xl border border-slate-200 p-5 text-xs space-y-2">
+                <div className="bg-white rounded-2xl border border-slate-200 p-5 text-xs space-y-2.5">
+                    <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                        <span className="font-bold text-slate-900">System Error Logs (Auto-deleted after 7 days)</span>
+                        <span className="text-[11px] text-slate-500">{auditLogs.length} entries</span>
+                    </div>
                     {auditLogs.map((l) => (
-                        <div key={l.id} className="flex justify-between py-1.5 border-b border-slate-100">
-                            <span><strong className="font-mono">{l.action}</strong> — {l.user?.email || 'Guest'} ({l.ip_address})</span>
-                            <span className="text-slate-400">{new Date(l.created_at).toLocaleString()}</span>
+                        <div key={l.id} className="p-3 rounded-xl bg-rose-50/50 border border-rose-200/70 space-y-1">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="font-mono font-bold text-rose-800">
+                                    [{l.method || 'ERR'}] {l.url || 'N/A'}
+                                </span>
+                                <span className="text-slate-500">{new Date(l.created_at).toLocaleString()}</span>
+                            </div>
+                            <div className="text-slate-800 font-medium">{l.message}</div>
+                            {l.file && <div className="text-[11px] font-mono text-slate-500">{l.file}:{l.line}</div>}
                         </div>
                     ))}
+                    {auditLogs.length === 0 && <p className="text-slate-400 py-6 text-center">No system errors recorded in the last 7 days.</p>}
                 </div>
             )}
                 </main>
