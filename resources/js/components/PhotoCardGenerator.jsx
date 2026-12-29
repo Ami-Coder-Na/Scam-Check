@@ -669,9 +669,6 @@ export default function PhotoCardGenerator() {
                         { id: 'royal_teal', label: 'Royal Teal' },
                         { id: 'midnight_gold', label: 'Midnight Gold' },
                         { id: 'clean_editorial', label: 'Editorial' },
-                        { id: 'modern_split', label: 'Modern Split' },
-                        { id: 'glass_overlay', label: 'Glass Card' },
-                        { id: 'gradient_frame', label: 'Gradient Frame' },
                         { id: 'bold_minimal', label: 'Bold Crimson' },
                     ].map((tpl) => (
                         <button
