@@ -35,6 +35,7 @@ export default function AdminDashboardPage() {
     const [returnTab, setReturnTab] = useState('reports');
     const [allReportSearch, setAllReportSearch] = useState('');
     const [modNote, setModNote] = useState('');
+    const [confirmMod, setConfirmMod] = useState(null);
     const [disputesData, setDisputesData] = useState(null);
     const [usersData, setUsersData] = useState([]);
     const [selectedUser, setSelectedUser] = useState(null);
@@ -942,9 +943,22 @@ export default function AdminDashboardPage() {
                                         placeholder="Moderation decision note / reason..."
                                         className="w-full px-3 py-2 rounded-xl border border-slate-200"
                                     />
-                                    <div className="flex flex-wrap gap-2.5">
-                                        <button onClick={() => moderateReport('approve_reviewed')} className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">Approve</button>
-                                        <button onClick={() => moderateReport('reject')} className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold cursor-pointer">Reject</button>
+                                    <div className="flex flex-wrap items-center gap-2.5">
+                                        {!selectedReport.is_public && (
+                                            <button type="button" onClick={() => setConfirmMod('approve_reviewed')} className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">
+                                                Approve
+                                            </button>
+                                        )}
+                                        {!['rejected', 'removed'].includes(selectedReport.status) && (
+                                            <button type="button" onClick={() => setConfirmMod('reject')} className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold cursor-pointer">
+                                                Reject
+                                            </button>
+                                        )}
+                                        {selectedReport.is_public && (
+                                            <span className="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold">
+                                                ✓ Already Approved
+                                            </span>
+                                        )}
                                     </div>
                                 </div>
                             </div>
@@ -1656,6 +1670,37 @@ export default function AdminDashboardPage() {
                         </div>
                     ))}
                     {auditLogs.length === 0 && <p className="text-slate-400 py-6 text-center">No system errors recorded in the last 7 days.</p>}
+                </div>
+            )}
+            {/* Moderation Confirmation Popup */}
+            {confirmMod && (
+                <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+                    <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4 text-xs">
+                        <h3 className="text-base font-bold text-slate-900">
+                            {confirmMod === 'approve_reviewed' ? 'Confirm Approval' : 'Confirm Rejection'}
+                        </h3>
+                        <p className="text-slate-600">
+                            {confirmMod === 'approve_reviewed'
+                                ? 'Are you sure you want to approve and publish this report?'
+                                : 'Are you sure you want to reject this report?'}
+                        </p>
+                        <div className="flex justify-end gap-2 pt-2 font-semibold">
+                            <button type="button" onClick={() => setConfirmMod(null)} className="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer">
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                onClick={async () => {
+                                    const d = confirmMod;
+                                    setConfirmMod(null);
+                                    await moderateReport(d);
+                                }}
+                                className={`px-4 py-2 rounded-xl text-white cursor-pointer ${confirmMod === 'approve_reviewed' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-red-600 hover:bg-red-700'}`}
+                            >
+                                {confirmMod === 'approve_reviewed' ? 'Yes, Approve' : 'Yes, Reject'}
+                            </button>
+                        </div>
+                    </div>
                 </div>
             )}
                 </main>
