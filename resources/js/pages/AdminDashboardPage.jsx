@@ -31,6 +31,8 @@ export default function AdminDashboardPage() {
     const [reports, setReports] = useState([]);
     const [statusFilter, setStatusFilter] = useState('');
     const [selectedReport, setSelectedReport] = useState(null);
+    const [returnTab, setReturnTab] = useState('reports');
+    const [allReportSearch, setAllReportSearch] = useState('');
     const [modNote, setModNote] = useState('');
     const [disputesData, setDisputesData] = useState(null);
     const [usersData, setUsersData] = useState([]);
@@ -176,6 +178,7 @@ export default function AdminDashboardPage() {
     }
 
     const openReport = async (id) => {
+        setReturnTab(tab);
         const { data } = await api.get(`/admin/reports/${id}`);
         setSelectedReport(data.report);
         setTab('reports');
@@ -858,10 +861,10 @@ export default function AdminDashboardPage() {
                                 <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
                                     <button
                                         type="button"
-                                        onClick={() => setSelectedReport(null)}
+                                        onClick={() => { setSelectedReport(null); setTab(returnTab); }}
                                         className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold cursor-pointer"
                                     >
-                                        ← Back to Reports List
+                                        ← Back to List
                                     </button>
                                     <StatusBadge status={selectedReport.status} />
                                 </div>
@@ -950,9 +953,46 @@ export default function AdminDashboardPage() {
 
             {/* ALL APPROVED REPORTS TAB */}
             {tab === 'all_reports' && (() => {
-                const approvedList = reports.filter((r) => r.is_public || ['reviewed_evidence_available', 'approved', 'community_reported'].includes(r.status));
+                const baseApproved = reports.filter((r) => r.is_public || ['reviewed_evidence_available', 'approved', 'community_reported'].includes(r.status));
+                const aq = allReportSearch.trim().toLowerCase();
+                const approvedList = baseApproved.filter((r) =>
+                    !aq ||
+                    (r.tracking_id || '').toLowerCase().includes(aq) ||
+                    (r.title || '').toLowerCase().includes(aq) ||
+                    (r.entity_name || '').toLowerCase().includes(aq) ||
+                    (r.district || '').toLowerCase().includes(aq)
+                );
+                const totalLoss = baseApproved.reduce((sum, r) => sum + Number(r.financial_loss_bdt || 0), 0);
+                const districtsCount = new Set(baseApproved.map((r) => r.district).filter(Boolean)).size;
+
                 return (
-                    <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+                    <div className="space-y-6">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                                <div className="text-xs text-slate-500">Total Approved Reports</div>
+                                <div className="text-2xl font-bold text-emerald-700 mt-1">{baseApproved.length}</div>
+                            </div>
+                            <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                                <div className="text-xs text-slate-500">Total Reported Loss</div>
+                                <div className="text-2xl font-bold text-rose-700 mt-1">৳ {totalLoss.toLocaleString()}</div>
+                            </div>
+                            <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                                <div className="text-xs text-slate-500">Districts Covered</div>
+                                <div className="text-2xl font-bold text-slate-900 mt-1">{districtsCount}</div>
+                            </div>
+                        </div>
+
+                        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <input
+                                    type="text"
+                                    value={allReportSearch}
+                                    onChange={(e) => setAllReportSearch(e.target.value)}
+                                    placeholder="Search approved reports by ID, title, entity, district..."
+                                    className="w-full sm:w-80 px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-teal-500"
+                                />
+                                <span className="text-xs text-slate-500">Showing {approvedList.length} of {baseApproved.length}</span>
+                            </div>
                         <div className="flex items-center justify-between">
                             <div>
                                 <h2 className="text-base font-bold text-slate-900">All Approved Reports</h2>
@@ -1020,6 +1060,7 @@ export default function AdminDashboardPage() {
                                     )}
                                 </tbody>
                             </table>
+                        </div>
                         </div>
                     </div>
                 );
