@@ -1300,7 +1300,7 @@ export default function AdminDashboardPage() {
             )}
 
             {/* USERS TAB */}
-            {tab === 'users' && (() => {
+            {tab === 'users' && !selectedUser && (() => {
                 const totalUsers = usersData.length;
                 const activeUsers = usersData.filter((u) => u.is_active).length;
                 const suspendedUsers = totalUsers - activeUsers;
