@@ -7,6 +7,7 @@ use App\Models\EvidenceFile;
 use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\PersonalAccessToken;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class EvidenceController extends Controller
@@ -15,6 +16,9 @@ class EvidenceController extends Controller
     {
         $evidence = EvidenceFile::with('report')->findOrFail($id);
         $user = auth('sanctum')->user();
+        if (!$user && ($token = $request->query('token'))) {
+            $user = PersonalAccessToken::findToken($token)?->tokenable;
+        }
 
         $isAuthorized = false;
         if ($evidence->is_public_approved && $evidence->scan_status === 'clean' && $evidence->report?->is_public) {

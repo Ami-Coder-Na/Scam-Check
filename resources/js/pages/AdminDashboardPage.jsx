@@ -872,23 +872,26 @@ export default function AdminDashboardPage() {
                                 <div>
                                     <h4 className="font-bold text-slate-900 mb-2">Uploaded Evidence ({selectedReport.evidence_files?.length || 0})</h4>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                                        {(selectedReport.evidence_files || []).map((ev) => (
-                                            <div key={ev.id} className="rounded-xl border border-slate-200 overflow-hidden bg-slate-50 flex flex-col justify-between">
-                                                {ev.mime_type?.startsWith('image/') && (
-                                                    <a href={`/api/v1/evidence/${ev.id}`} target="_blank" rel="noreferrer" className="block h-40 bg-slate-200 overflow-hidden">
-                                                        <img src={`/api/v1/evidence/${ev.id}`} alt={ev.original_name} className="w-full h-full object-cover hover:scale-105 transition-transform" />
-                                                    </a>
-                                                )}
-                                                <div className="p-2.5 flex items-center justify-between gap-2">
-                                                    <a href={`/api/v1/evidence/${ev.id}`} target="_blank" rel="noreferrer" className="text-teal-700 font-semibold hover:underline inline-flex items-center gap-1 truncate">
-                                                        <Eye className="w-3.5 h-3.5 shrink-0" /> <span className="truncate">{ev.original_name}</span>
-                                                    </a>
-                                                    <button onClick={() => toggleEvidencePublic(ev.id)} className={`px-2 py-1 rounded text-[10px] font-semibold shrink-0 cursor-pointer ${ev.is_public_approved ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}`}>
-                                                        {ev.is_public_approved ? 'Public' : 'Private'}
-                                                    </button>
+                                        {(selectedReport.evidence_files || []).map((ev) => {
+                                            const evUrl = `/api/v1/evidence/${ev.id}?token=${encodeURIComponent(localStorage.getItem('scamcheck_token') || '')}`;
+                                            return (
+                                                <div key={ev.id} className="rounded-xl border border-slate-200 overflow-hidden bg-slate-50 flex flex-col justify-between">
+                                                    {ev.mime_type?.startsWith('image/') && (
+                                                        <a href={evUrl} target="_blank" rel="noreferrer" className="block h-40 bg-slate-200 overflow-hidden">
+                                                            <img src={evUrl} alt={ev.original_name} className="w-full h-full object-cover hover:scale-105 transition-transform" />
+                                                        </a>
+                                                    )}
+                                                    <div className="p-2.5 flex items-center justify-between gap-2">
+                                                        <a href={evUrl} target="_blank" rel="noreferrer" className="text-teal-700 font-semibold hover:underline inline-flex items-center gap-1 truncate">
+                                                            <Eye className="w-3.5 h-3.5 shrink-0" /> <span className="truncate">{ev.original_name}</span>
+                                                        </a>
+                                                        <button onClick={() => toggleEvidencePublic(ev.id)} className={`px-2 py-1 rounded text-[10px] font-semibold shrink-0 cursor-pointer ${ev.is_public_approved ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}`}>
+                                                            {ev.is_public_approved ? 'Public' : 'Private'}
+                                                        </button>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        ))}
+                                            );
+                                        })}
                                     </div>
                                 </div>
 
