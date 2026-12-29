@@ -285,30 +285,6 @@ export default function PhotoCardGenerator() {
                     <ImageIcon className="w-4 h-4 text-teal-700" />
                     1:1 News Photo Card Generator
                 </div>
-                <div className="space-y-1.5">
-                    <label className="font-semibold text-slate-700 block">Poster Template</label>
-                    <div className="grid grid-cols-2 gap-2">
-                        {[
-                            { id: 'breaking_tv', label: 'Breaking TV' },
-                            { id: 'quote_card', label: 'Quote Bubble' },
-                            { id: 'light_news', label: 'Light News' },
-                            { id: 'top_headline', label: 'Top Headline' },
-                        ].map((tpl) => (
-                            <button
-                                key={tpl.id}
-                                type="button"
-                                onClick={() => setTemplate(tpl.id)}
-                                className={`px-3 py-2 rounded-xl border text-xs font-bold cursor-pointer transition ${
-                                    template === tpl.id
-                                        ? 'bg-teal-700 text-white border-teal-700'
-                                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                                }`}
-                            >
-                                {tpl.label}
-                            </button>
-                        ))}
-                    </div>
-                </div>
                 <div className="space-y-1">
                     <label className="font-semibold text-slate-700 block">Badge / Tag</label>
                     <input value={badge} onChange={(e) => setBadge(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
@@ -371,6 +347,27 @@ export default function PhotoCardGenerator() {
             </div>
 
             <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 flex flex-col items-center gap-4 shadow-2xs">
+                <div className="w-full flex flex-wrap items-center justify-center gap-2 pb-2 border-b border-slate-100">
+                    {[
+                        { id: 'breaking_tv', label: 'Breaking TV' },
+                        { id: 'quote_card', label: 'Quote Bubble' },
+                        { id: 'light_news', label: 'Light News' },
+                        { id: 'top_headline', label: 'Top Headline' },
+                    ].map((tpl) => (
+                        <button
+                            key={tpl.id}
+                            type="button"
+                            onClick={() => setTemplate(tpl.id)}
+                            className={`px-3.5 py-2 rounded-xl border text-xs font-bold cursor-pointer transition ${
+                                template === tpl.id
+                                    ? 'bg-teal-700 text-white border-teal-700 shadow-xs'
+                                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                            }`}
+                        >
+                            {tpl.label}
+                        </button>
+                    ))}
+                </div>
                 <div className="text-xs font-semibold text-slate-500">Live 1:1 Poster Preview</div>
                 <canvas ref={canvasRef} className="w-full max-w-[460px] aspect-square rounded-2xl shadow-lg border border-slate-200" />
                 <button
