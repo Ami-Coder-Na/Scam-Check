@@ -34,6 +34,7 @@ export default function AdminDashboardPage() {
     const [modNote, setModNote] = useState('');
     const [disputesData, setDisputesData] = useState(null);
     const [usersData, setUsersData] = useState([]);
+    const [selectedUser, setSelectedUser] = useState(null);
     const [auditLogs, setAuditLogs] = useState([]);
     const [categories, setCategories] = useState([]);
     const [articles, setArticles] = useState([]);
@@ -213,6 +214,11 @@ export default function AdminDashboardPage() {
     const moderateResponse = async (id, status) => {
         await api.post(`/admin/responses/${id}/moderate`, { status });
         loadDisputes();
+    };
+
+    const openUser = async (id) => {
+        const { data } = await api.get(`/admin/users/${id}`);
+        setSelectedUser(data);
     };
 
     const toggleUser = async (id) => {
@@ -1321,10 +1327,18 @@ export default function AdminDashboardPage() {
                                                         {u.is_active ? 'Active' : 'Suspended'}
                                                     </span>
                                                 </td>
+                                                <td className="py-3 px-2 text-slate-500 whitespace-nowrap">
+                                                    {new Date(u.created_at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}
+                                                </td>
                                                 <td className="py-3 px-2 text-right">
-                                                    <button onClick={() => toggleUser(u.id)} className="px-3 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 font-semibold cursor-pointer">
-                                                        {u.is_active ? 'Suspend' : 'Activate'}
-                                                    </button>
+                                                    <div className="inline-flex items-center gap-1.5">
+                                                        <button onClick={() => openUser(u.id)} title="View User Details" className="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 font-semibold inline-flex items-center gap-1 cursor-pointer">
+                                                            <Eye className="w-3.5 h-3.5" /> Details
+                                                        </button>
+                                                        <button onClick={() => toggleUser(u.id)} className="px-3 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 font-semibold cursor-pointer">
+                                                            {u.is_active ? 'Suspend' : 'Activate'}
+                                                        </button>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         ))
@@ -1359,6 +1373,86 @@ export default function AdminDashboardPage() {
                 </div>
                 );
             })()}
+
+            {/* USER DETAILS MODAL / VIEW */}
+            {tab === 'users' && selectedUser && (
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-5 text-xs shadow-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
+                        <button type="button" onClick={() => setSelectedUser(null)} className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold cursor-pointer">
+                            ← Back to Users List
+                        </button>
+                        <span className={`px-3 py-1 rounded-full font-semibold ${selectedUser.user.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>
+                            {selectedUser.user.is_active ? 'Active' : 'Suspended'}
+                        </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                        <div><strong>Name:</strong> {selectedUser.user.name}</div>
+                        <div><strong>Email:</strong> {selectedUser.user.email}</div>
+                        <div><strong>Phone:</strong> {selectedUser.user.phone || 'N/A'}</div>
+                        <div><strong>Joined:</strong> {new Date(selectedUser.user.created_at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}</div>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                            <div className="text-slate-500">Total Submitted</div>
+                            <div className="text-2xl font-bold text-slate-900 mt-1">{selectedUser.stats.total}</div>
+                        </div>
+                        <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+                            <div className="text-emerald-800">Approved</div>
+                            <div className="text-2xl font-bold text-emerald-950 mt-1">{selectedUser.stats.approved}</div>
+                        </div>
+                        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
+                            <div className="text-amber-800">Pending</div>
+                            <div className="text-2xl font-bold text-amber-950 mt-1">{selectedUser.stats.pending}</div>
+                        </div>
+                        <div className="bg-red-50 border border-red-200 rounded-xl p-4">
+                            <div className="text-red-800">Rejected</div>
+                            <div className="text-2xl font-bold text-red-950 mt-1">{selectedUser.stats.rejected}</div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 className="text-sm font-bold text-slate-900 mb-3">Submitted Reports ({selectedUser.reports.length})</h3>
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left">
+                                <thead>
+                                    <tr className="border-b border-slate-200 text-slate-500">
+                                        <th className="py-2">Tracking ID</th>
+                                        <th className="py-2">Title</th>
+                                        <th className="py-2">Status</th>
+                                        <th className="py-2">Date & Time</th>
+                                        <th className="py-2 text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {selectedUser.reports.map((r) => (
+                                        <tr key={r.id} className="border-b border-slate-100">
+                                            <td className="py-2.5 font-mono text-slate-500">{r.tracking_id}</td>
+                                            <td className="py-2.5 font-semibold text-slate-900">{r.title}</td>
+                                            <td className="py-2.5">
+                                                {r.is_public ? (
+                                                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">Approved</span>
+                                                ) : ['rejected', 'removed'].includes(r.status) ? (
+                                                    <span className="px-2 py-0.5 rounded-full bg-red-50 text-red-800 border border-red-200 font-semibold">Rejected</span>
+                                                ) : (
+                                                    <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold">Pending</span>
+                                                )}
+                                            </td>
+                                            <td className="py-2.5 text-slate-500">{new Date(r.created_at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}</td>
+                                            <td className="py-2.5 text-right">
+                                                <button onClick={() => { setSelectedUser(null); openReport(r.id); }} className="px-2.5 py-1 rounded-lg bg-teal-700 text-white font-semibold cursor-pointer">
+                                                    View
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* SITE SETTINGS TAB */}
             {tab === 'settings' && (

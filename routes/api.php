@@ -95,6 +95,7 @@ Route::prefix('v1')->group(function () {
             Route::delete('/articles/{id}', [AdminContentController::class, 'deleteArticle']);
 
             Route::get('/users', [AdminDashboardController::class, 'users']);
+            Route::get('/users/{id}', [AdminDashboardController::class, 'userShow']);
             Route::post('/users/{id}/toggle-status', [AdminDashboardController::class, 'toggleUserStatus']);
             Route::post('/users/{id}/role', [AdminDashboardController::class, 'assignRole']);
 

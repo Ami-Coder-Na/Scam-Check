@@ -144,7 +144,7 @@ class AdminDashboardController extends Controller
 
     public function users(Request $request): JsonResponse
     {
-        $query = User::with('roles:id,name,display_name_en,display_name_bn');
+        $query = User::with('roles:id,name,display_name_en,display_name_bn')->withCount('reports');
         if ($search = $request->query('q')) {
             $query->where(fn ($q) => $q->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"));
         }
@@ -152,6 +152,23 @@ class AdminDashboardController extends Controller
         return response()->json([
             'users' => $query->latest()->paginate(20),
             'roles' => Role::all(),
+        ]);
+    }
+
+    public function userShow(int $id): JsonResponse
+    {
+        $user = User::with('roles:id,name,display_name_en,display_name_bn')->findOrFail($id);
+        $reports = Report::where('user_id', $user->id)->latest()->get(['id', 'tracking_id', 'title', 'status', 'is_public', 'district', 'financial_loss_bdt', 'created_at']);
+
+        return response()->json([
+            'user' => $user,
+            'stats' => [
+                'total' => $reports->count(),
+                'approved' => $reports->where('is_public', true)->count(),
+                'rejected' => $reports->whereIn('status', [Report::STATUS_REJECTED, Report::STATUS_REMOVED])->count(),
+                'pending' => $reports->where('is_public', false)->whereNotIn('status', [Report::STATUS_REJECTED, Report::STATUS_REMOVED])->count(),
+            ],
+            'reports' => $reports,
         ]);
     }
 
