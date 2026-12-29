@@ -40,7 +40,7 @@ class ScamCheckPlatformTest extends TestCase
         Storage::fake('private');
         $category = Category::first();
         $citizen = User::where('email', 'citizen@scamcheckbd.org')->first();
-        $moderator = User::where('email', 'moderator@scamcheckbd.org')->first();
+        $moderator = User::where('email', 'admin@scamcheckbd.org')->first();
 
         $file = UploadedFile::fake()->createWithContent('receipt.pdf', "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF");
 
